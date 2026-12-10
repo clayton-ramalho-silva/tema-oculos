@@ -1,1 +1,17 @@
-<!-- Insira o conteúdo aqui -->
+{% set searchTerm = search.word|default('')|trim %}
+{% set searchAction = links.search|split('?')|first %}
+{% set searchReset = searchAction ~ '?loja=' ~ (store.id|url_encode) %}
+{% if searchTerm %}
+    {% set searchReset = searchReset ~ '&palavra_busca=' ~ (searchTerm|url_encode) %}
+{% endif %}
+
+{% element 'snippets/product-listing' {
+    'listingTitle': searchTerm ? 'Resultados para “' ~ searchTerm ~ '”' : 'Busca',
+    'listingDescription': '',
+    'listingBanner': '',
+    'listingCategoryId': '',
+    'listingSearchTerm': searchTerm,
+    'listingFormAction': searchAction,
+    'listingResetUrl': searchReset,
+    'listingIsSearch': true
+} %}

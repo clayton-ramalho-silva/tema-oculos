@@ -1,1 +1,88 @@
-<!-- Insira o conteúdo aqui -->
+<fieldset>
+    <legend>Identidade visual</legend>
+
+    <label for="eyewear-logo-settings">Logo do cabeçalho</label>
+    <p id="eyewear-logo-help">Recomendação: PNG com fundo transparente de 640 × 160 px. Para uma marca vertical, use 320 × 320 px. Sem imagem, aparece o nome da loja.</p>
+    <input type="file" id="eyewear-logo-settings" name="logo" accept="image/png,image/jpeg"
+           aria-describedby="eyewear-logo-help">
+
+    <label for="eyewear-color-settings">Paleta da loja</label>
+    <select id="eyewear-color-settings" name="eyewear_palette" aria-describedby="eyewear-color-help">
+        <option value="vermelho">Vermelho (padrão)</option>
+        <option value="petroleo">Azul-petróleo</option>
+        <option value="ameixa">Ameixa</option>
+    </select>
+    <p id="eyewear-color-help">A paleta define as cores de botões, links e selos do tema.</p>
+</fieldset>
+
+<fieldset>
+    <legend>Vitrine e cabeçalho</legend>
+
+    <label for="eyewear-offers-settings">Faixa de ofertas no topo</label>
+    <select id="eyewear-offers-settings" name="eyewear_offers_bar">
+        <option value="on">Exibir</option>
+        <option value="off">Ocultar</option>
+    </select>
+
+    <label for="eyewear-campaign-settings">Campanhas extras da página inicial</label>
+    <select id="eyewear-campaign-settings" name="eyewear_home_campaigns" aria-describedby="eyewear-campaign-help">
+        <option value="on">Exibir quando cadastradas</option>
+        <option value="off">Ocultar</option>
+    </select>
+    <p id="eyewear-campaign-help">Gerencie as imagens e os destinos em Marketing → Banners, nas posições Extra 1 e Extra 2. Os banners Home e Mobile são configurados no mesmo painel.</p>
+</fieldset>
+
+<fieldset>
+    <legend>Documentação e suporte</legend>
+
+    <label for="eyewear-manual-settings">URL pública do manual do tema</label>
+    <input type="text" id="eyewear-manual-settings" name="eyewear_manual_url" inputmode="url" placeholder="https://">
+
+    <label for="eyewear-support-settings">URL do suporte do tema</label>
+    <input type="text" id="eyewear-support-settings" name="eyewear_support_url" inputmode="url" placeholder="https://">
+    <p>Use endereços completos com HTTPS. Estes links ficam no editor.</p>
+
+    <p><a id="doc-link" hidden>Manual do tema</a></p>
+    <p><a id="eyewear-support-link" hidden>Suporte do tema</a></p>
+</fieldset>
+
+<script>
+    (function () {
+        function bindLink(fieldId, linkId, studioFieldId) {
+            var field = document.getElementById(fieldId);
+            var link = document.getElementById(linkId);
+            if (!field || !link) return;
+
+            function updateLink() {
+                var studioField = studioFieldId && document.getElementById(studioFieldId);
+                var address = (field.value.trim() || (studioField ? studioField.value.trim() : ''));
+                var url;
+                try {
+                    url = new URL(address);
+                } catch (_) {
+                    url = null;
+                }
+                if (url && url.protocol === 'https:' && !url.username && !url.password) {
+                    link.href = url.href;
+                    link.target = '_blank';
+                    link.rel = 'noopener noreferrer';
+                    link.hidden = false;
+                } else {
+                    link.removeAttribute('href');
+                    link.removeAttribute('target');
+                    link.removeAttribute('rel');
+                    link.hidden = true;
+                }
+            }
+
+            field.addEventListener('input', updateLink);
+            field.addEventListener('change', updateLink);
+            window.addEventListener('load', updateLink, { once: true });
+            document.addEventListener('focusin', updateLink);
+            updateLink();
+        }
+
+        bindLink('eyewear-manual-settings', 'doc-link', 'theme-docs-url');
+        bindLink('eyewear-support-settings', 'eyewear-support-link');
+    }());
+</script>

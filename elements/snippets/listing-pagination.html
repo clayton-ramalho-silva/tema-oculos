@@ -1,0 +1,18 @@
+{% if paginate.params.pageCount|default(0) > 1 %}
+    <nav class="eyewear-listing-pagination" aria-label="Paginação de produtos">
+        {% if paginate.hasPrev %}
+            {{ paginate.prev('Anterior', {'class': 'eyewear-pagination-direction'}) }}
+        {% endif %}
+        <div class="eyewear-pagination-numbers">
+            {{ paginate.numbers({
+                'modulus': 4,
+                'separator': '',
+                'class': 'eyewear-pagination-number',
+                'currentClass': 'eyewear-pagination-current'
+            }) }}
+        </div>
+        {% if paginate.hasNext %}
+            {{ paginate.next('Próxima', {'class': 'eyewear-pagination-direction'}) }}
+        {% endif %}
+    </nav>
+{% endif %}

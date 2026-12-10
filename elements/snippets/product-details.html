@@ -1,0 +1,63 @@
+{% set description = product.description|default(product.description_small|default('')) %}
+{% set properties %}{% element 'product/properties' %}{% endset %}
+{% set brand = settings.show_product_brand|default(false) ? product.brand|default('') : '' %}
+{% set model = product.model|default('') %}
+{% set items = product.included_items|default('') %}
+{% set warranty = settings.show_product_warranty|default(false) and not settings.hide_warranty|default(false) ? product.warranty|default('') : '' %}
+{% set customContent = productTabs.custom.content|default('') %}
+{% set downloadsContent = productTabs.downloads.content|default('') %}
+{% set hasSpecs = properties|trim or brand or model or reference or items or warranty %}
+
+{% if description|trim or hasSpecs or reviewsEnabled or customContent or downloadsContent %}
+    <div class="eyewear-pdp-card eyewear-pdp-details" data-product-details>
+        <div class="eyewear-pdp-tabs" role="tablist" aria-label="Detalhes do produto" data-product-tabs hidden></div>
+
+        {% if description|trim %}
+            <section id="pdp-description" class="eyewear-pdp-panel" data-product-panel>
+                <h2>Descrição</h2>
+                <div class="eyewear-pdp-rich-text">{{ description|raw }}</div>
+            </section>
+        {% endif %}
+
+        {% if hasSpecs %}
+            <section id="pdp-specifications" class="eyewear-pdp-panel" data-product-panel>
+                <h2>Especificações</h2>
+                {% if brand or model or reference or items or warranty %}
+                    <dl class="eyewear-pdp-specs">
+                        {% if brand %}<div><dt>Marca</dt><dd>{{ brand|e }}</dd></div>{% endif %}
+                        {% if model %}<div><dt>Modelo</dt><dd>{{ model|e }}</dd></div>{% endif %}
+                        {% if reference %}<div><dt>Referência</dt><dd>{{ reference|e }}</dd></div>{% endif %}
+                        {% if items %}<div><dt>Itens inclusos</dt><dd>{{ items|e }}</dd></div>{% endif %}
+                        {% if warranty %}<div><dt>Garantia</dt><dd>{{ warranty|e }}</dd></div>{% endif %}
+                    </dl>
+                {% endif %}
+                {% if properties|trim %}<div class="eyewear-pdp-native">{{ properties }}</div>{% endif %}
+            </section>
+        {% endif %}
+
+        {% if reviewsEnabled %}
+            <section id="pdp-reviews" class="eyewear-pdp-panel" data-product-panel>
+                <h2>Avaliações{% if reviewCount > 0 %} ({{ reviewCount|e }}){% endif %}</h2>
+                {% set reviews %}{% element 'product/comments' %}{% endset %}
+                {% if reviews|trim %}
+                    <div id="coments" class="eyewear-pdp-native"><div id="tray-comment-block">{{ reviews }}</div></div>
+                {% elseif not reviewCount %}
+                    <p>Este produto ainda não tem avaliações.</p>
+                {% endif %}
+            </section>
+        {% endif %}
+
+        {% if customContent %}
+            <section id="pdp-custom" class="eyewear-pdp-panel" data-product-panel>
+                <h2>{{ productTabs.custom.description|default('Mais informações')|e }}</h2>
+                <div class="eyewear-pdp-rich-text">{{ customContent|raw }}</div>
+            </section>
+        {% endif %}
+        {% if downloadsContent %}
+            <section id="pdp-downloads" class="eyewear-pdp-panel" data-product-panel>
+                <h2>{{ productTabs.downloads.description|default('Arquivos')|e }}</h2>
+                <div class="eyewear-pdp-rich-text">{{ downloadsContent|raw }}</div>
+            </section>
+        {% endif %}
+    </div>
+{% endif %}

@@ -1,0 +1,11 @@
+<nav class="eyewear-breadcrumb" aria-label="Localização na loja">
+    <ol>
+        <li><a href="{{ links.home|e }}">Início</a></li>
+        {% for crumb in breadcrumb|default([]) %}
+            {% if crumb.name|default('') and crumb.link|default('') and crumb.link != currentUrl and crumb.link != links.home %}
+                <li><a href="{{ crumb.link|e }}">{{ crumb.name|e }}</a></li>
+            {% endif %}
+        {% endfor %}
+        <li><span aria-current="page">{{ currentLabel|e }}</span></li>
+    </ol>
+</nav>

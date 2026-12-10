@@ -1,2 +1,53 @@
-<!-- Insira o conteúdo aqui -->{% element 'snippets/pageview' %}
-<h1>Bem-vindo à nossa página inicial!</h1>
+<!doctype html>
+<html lang="{{ tray.lang|default('pt-BR')|e }}" data-store="{{ store.id|e }}">
+<head>
+    {{ html.charset() }}
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {{ tray.meta }}
+    {{ googleTagManager.header(pages.current, tagManagerData) }}
+    {{ tray.styles }}
+    <link rel="stylesheet" href="{{ asset('css/main.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/cart.css') }}">
+    {% if pages.current == 'home' %}
+        <link rel="stylesheet" href="{{ asset('css/home.css') }}">
+    {% elseif pages.current in ['catalog', 'search'] %}
+        <link rel="stylesheet" href="{{ asset('css/listing.css') }}">
+    {% elseif pages.current == 'product' %}
+        <link rel="stylesheet" href="{{ asset('css/product.css') }}">
+    {% endif %}
+</head>
+{% set palette = settings.eyewear_palette|default('vermelho') %}
+<body class="eyewear{% if pages.current == 'home' %} eyewear-on-home{% endif %}{% if palette in ['petroleo', 'ameixa'] %} eyewear-palette-{{ palette|e }}{% endif %}" id="topo">
+    {{ googleTagManager.top(pages.current, tagManagerData) }}
+    <a class="eyewear-skip" href="#conteudo">Ir para o conteúdo</a>
+
+    {% element 'snippets/messages' %}
+    {% element 'header' %}
+
+    <main id="conteudo" class="eyewear-main" tabindex="-1">
+        {{ content_for_layout }}
+    </main>
+
+    {% element 'footer' %}
+    {% element 'snippets/cart' %}
+    {% element 'snippets/modal' %}
+    {% element 'snippets/pageview' %}
+
+    {{ tray.scripts }}
+    {{ html.script({
+        '0': tray.paths.js ~ 'dist/application.min.js?' ~ utils.assets_version,
+        '1': tray.paths.js ~ 'init.js?' ~ utils.assets_version
+    }) }}
+    <script src="{{ asset('js/main.js') }}" defer></script>
+    <script src="{{ asset('js/cart.js') }}" defer></script>
+    {% if pages.current == 'home' %}
+        <script src="{{ asset('js/home.js') }}" defer></script>
+    {% elseif pages.current in ['catalog', 'search'] %}
+        <script src="{{ asset('js/listing.js') }}" defer></script>
+    {% elseif pages.current == 'product' %}
+        <script src="{{ asset('js/product.js') }}" defer></script>
+    {% endif %}
+    {{ tray.analytics }}
+    {{ googleTagManager.bottom(pages.current, tagManagerData) }}
+</body>
+</html>

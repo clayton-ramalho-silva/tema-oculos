@@ -1,5 +1,18 @@
 {
     "current": {
+        "logo": "",
+        "eyewear_palette": "vermelho",
+        "eyewear_offers_bar": "on",
+        "eyewear_home_campaigns": "on",
+        "eyewear_manual_url": "",
+        "eyewear_support_url": ""
     },
-    "Default": {}
+    "Default": {
+        "logo": "",
+        "eyewear_palette": "vermelho",
+        "eyewear_offers_bar": "on",
+        "eyewear_home_campaigns": "on",
+        "eyewear_manual_url": "",
+        "eyewear_support_url": ""
+    }
 }

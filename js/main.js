@@ -1,1 +1,70 @@
-// Insira o conteúdo aqui
+(() => {
+    const header = document.querySelector('.eyewear-header');
+    if (!header) return;
+
+    const navHome = header.querySelector('#category-nav-home');
+    const nav = navHome.querySelector('nav');
+    const drawer = header.querySelector('#menu-mobile');
+    const drawerNav = drawer.querySelector('#category-nav-drawer');
+    const toggle = header.querySelector('#menu-toggle');
+    const desktop = window.matchMedia('(min-width: 56rem)');
+    const categories = nav.querySelectorAll('.eyewear-category-list > li > details');
+
+    for (const category of categories) {
+        category.addEventListener('toggle', () => {
+            if (!desktop.matches || !category.open) return;
+
+            for (const other of categories) {
+                if (other !== category) other.open = false;
+            }
+
+            const dropdown = category.querySelector('.eyewear-category-dropdown');
+            category.classList.remove('eyewear-dropdown-end');
+            if (dropdown.getBoundingClientRect().right > document.documentElement.clientWidth - 12) {
+                category.classList.add('eyewear-dropdown-end');
+            }
+        });
+    }
+
+    document.addEventListener('click', (event) => {
+        if (!desktop.matches || nav.contains(event.target)) return;
+        for (const category of categories) category.open = false;
+    });
+
+    nav.addEventListener('keydown', (event) => {
+        if (!desktop.matches || event.key !== 'Escape') return;
+
+        const expanded = event.target.closest('details[open]');
+        if (expanded) {
+            expanded.open = false;
+            expanded.querySelector('summary').focus();
+            event.preventDefault();
+        }
+    });
+
+    if (typeof drawer.showModal !== 'function') return;
+
+    toggle.addEventListener('click', () => {
+        drawerNav.append(nav);
+        drawer.showModal();
+    });
+
+    drawer.addEventListener('close', () => {
+        navHome.append(nav);
+        if (!desktop.matches) toggle.focus();
+    });
+
+    drawer.addEventListener('click', (event) => {
+        if (event.target === drawer && event.clientX > drawer.getBoundingClientRect().right) {
+            drawer.close();
+        }
+    });
+
+    desktop.addEventListener('change', () => {
+        if (drawer.open) drawer.close();
+        for (const category of categories) category.open = false;
+    });
+
+    header.classList.add('eyewear-menu-enhanced');
+    toggle.hidden = false;
+})();

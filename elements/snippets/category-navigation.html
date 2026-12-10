@@ -1,0 +1,38 @@
+<nav class="eyewear-container eyewear-category-nav" aria-label="Categorias principais">
+    <ul class="eyewear-category-list">
+        {% if links.search_new %}
+            <li><a class="eyewear-category-highlight" href="{{ links.search_new|e }}">Lançamentos</a></li>
+        {% endif %}
+        {% for department in categories %}
+            <li>
+                {% if department.children %}
+                    <details class="eyewear-category-group">
+                        <summary>{{ department.name|e }}</summary>
+                        <ul class="eyewear-category-dropdown">
+                            <li><a href="{{ department.link|e }}">Ver todos em {{ department.name|e }}</a></li>
+                            {% for section in department.children %}
+                                <li>
+                                    {% if section.children %}
+                                        <details class="eyewear-category-group">
+                                            <summary>{{ section.name|e }}</summary>
+                                            <ul class="eyewear-category-children">
+                                                <li><a href="{{ section.link|e }}">Ver todos em {{ section.name|e }}</a></li>
+                                                {% for subcategory in section.children %}
+                                                    <li><a href="{{ subcategory.link|e }}">{{ subcategory.name|e }}</a></li>
+                                                {% endfor %}
+                                            </ul>
+                                        </details>
+                                    {% else %}
+                                        <a href="{{ section.link|e }}">{{ section.name|e }}</a>
+                                    {% endif %}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </details>
+                {% else %}
+                    <a href="{{ department.link|e }}">{{ department.name|e }}</a>
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+</nav>

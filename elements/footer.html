@@ -1,0 +1,66 @@
+<footer class="eyewear-footer">
+    {% element 'snippets/newsletter' %}
+
+    {% if banner.footer %}
+        <div class="eyewear-container eyewear-footer-banner">{{ banner.footer }}</div>
+    {% endif %}
+
+    <div class="eyewear-container eyewear-footer-inner">
+        <div class="eyewear-footer-grid">
+            <div>
+                <a class="eyewear-footer-brand" href="{{ links.home|e }}">{{ store.name|e }}</a>
+            </div>
+
+            <div>
+                <h2>Institucional</h2>
+                <ul>
+                    {% if pages.custom %}
+                        {% for page in pages.custom %}
+                            <li><a href="{{ page.url|e }}">{{ page.name|e }}</a></li>
+                        {% endfor %}
+                    {% else %}
+                        <li><a href="{{ links.company|e }}">Quem somos</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+
+            <div>
+                <h2>Ajuda e suporte</h2>
+                <ul>
+                    <li><a href="{{ links.contact|e }}">Atendimento</a></li>
+                    <li><a href="{{ links.orders|e }}">Meus pedidos</a></li>
+                    <li><a href="{{ links.orders_return|e }}">Trocas e devoluções</a></li>
+                    <li><a href="{{ links.info_buy|e }}">Como comprar</a></li>
+                </ul>
+            </div>
+
+            {% set paymentOptions = paymentMethods.order|default([])|merge(paymentMethods.credit|default([])) %}
+            {% if paymentOptions %}
+                <div>
+                    <h2>Formas de pagamento</h2>
+                    <ul class="eyewear-payments" aria-label="Formas de pagamento aceitas">
+                        {% set paymentNames = [] %}
+                        {% for payment in paymentOptions %}
+                            {% if payment.display_name and payment.display_name not in paymentNames %}
+                                {% set paymentNames = paymentNames|merge([payment.display_name]) %}
+                                <li>
+                                    {% if payment.thumbnail.url %}
+                                        <img src="{{ payment.thumbnail.url|e }}" alt="{{ payment.display_name|e }}" loading="lazy" decoding="async">
+                                    {% else %}
+                                        {{ payment.display_name|e }}
+                                    {% endif %}
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="eyewear-footer-bottom">
+            <span>© {{ store.name|e }}</span>
+            <a href="#topo">Voltar ao topo ↑</a>
+            {% element 'snippets/credits' %}
+        </div>
+    </div>
+</footer>

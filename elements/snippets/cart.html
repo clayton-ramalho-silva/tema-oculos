@@ -1,0 +1,41 @@
+{% if links.cart|default('') %}
+    <dialog id="eyewear-cart" class="eyewear-cart" aria-labelledby="eyewear-cart-title"
+            data-cart-drawer data-cart-currency="{{ settings.currency|default('R$')|e }}">
+        <div class="eyewear-cart-layout">
+            <div class="eyewear-cart-heading">
+                <div>
+                    <h2 id="eyewear-cart-title">Sua sacola</h2>
+                    <p data-cart-drawer-count hidden></p>
+                </div>
+                <form method="dialog">
+                    <button class="eyewear-icon-button" type="submit" aria-label="Fechar sacola" data-cart-close autofocus>×</button>
+                </form>
+            </div>
+
+            <div class="eyewear-cart-body">
+                <p class="eyewear-cart-status" role="status" data-cart-status hidden></p>
+                <button type="button" class="eyewear-button eyewear-cart-retry" data-cart-retry hidden>Atualizar sacola</button>
+                <p class="eyewear-cart-empty" data-cart-empty hidden>Sua sacola está vazia.</p>
+                <ul class="eyewear-cart-items" aria-label="Itens na sacola" data-cart-items></ul>
+
+                <section class="eyewear-cart-recommendations" aria-labelledby="eyewear-cart-recommendations-title"
+                         data-cart-recommendations hidden>
+                    <h3 id="eyewear-cart-recommendations-title">Você também pode gostar</h3>
+                    <ul data-cart-suggestions></ul>
+                </section>
+            </div>
+
+            <div class="eyewear-cart-footer">
+                <div class="eyewear-cart-summary" data-cart-subtotal hidden>
+                    <span>Subtotal dos itens</span>
+                    <strong data-cart-subtotal-value></strong>
+                </div>
+                <p class="eyewear-cart-note">Quantidade, cupons, frete e formas de pagamento podem ser revistos no carrinho.</p>
+                <a class="eyewear-button" href="{{ links.cart|e }}">Ir ao carrinho</a>
+                <form method="dialog">
+                    <button class="eyewear-cart-continue" type="submit">Continuar comprando</button>
+                </form>
+            </div>
+        </div>
+    </dialog>
+{% endif %}

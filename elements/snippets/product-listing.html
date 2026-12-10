@@ -1,0 +1,236 @@
+{% set facets = filter_options|default({}) %}
+{% set active = filtered_options|default({}) %}
+{% set facetGroups = [] %}
+{% set shapeGroups = [] %}
+{% set shapeLabels = ['formato', 'formato da armação', 'formato de armação', 'formato dos óculos', 'formato do óculos'] %}
+{% set knownChoices = {} %}
+{% set selectedPrices = [] %}
+{% for range in active.price|default([]) %}
+    {% set value = range is iterable ? range|join(',') : range %}
+    {% set value = value|replace({' ': ''}) %}
+    {% if value matches '/^-?[0-9]+(?:\.[0-9]+)?,-?[0-9]+(?:\.[0-9]+)?$/' %}
+        {% set limits = value|split(',') %}
+        {% set value = (limits[0] + 0) ~ ',' ~ (limits[1] + 0) %}
+        {% set selectedPrices = selectedPrices|merge([value]) %}
+    {% endif %}
+{% endfor %}
+{% set fields = [
+    {'title': 'Categorias', 'field': 'categories', 'items': facets.categories|default([]), 'selected': active.categories|default([])},
+    {'title': 'Marcas', 'field': 'brands', 'items': facets.brands|default([]), 'selected': active.brand|default([])},
+    {'title': 'Disponibilidade', 'field': 'availability', 'items': facets.availability|default([]), 'selected': active.availability|default([])}
+] %}
+
+{% for itemGroup in fields %}
+    {% set choices = [] %}
+    {% for item in itemGroup.items %}
+        {% if item.key|default('') is not empty %}
+            {% set value = item.key %}
+            {% set choices = choices|merge([{
+                'label': value, 'field': itemGroup.field, 'value': value,
+                'count': item.doc_count|default(null), 'checked': value in itemGroup.selected
+            }]) %}
+            {% set knownChoices = knownChoices|merge({(itemGroup.field ~ ':' ~ value): true}) %}
+        {% endif %}
+    {% endfor %}
+    {% if choices %}
+        {% set facetGroups = facetGroups|merge([{'title': itemGroup.title, 'choices': choices}]) %}
+    {% endif %}
+{% endfor %}
+
+{% set currency = settings.currency|default('R$') %}
+{% set priceChoices = [] %}
+{% for range in facets.prices.buckets|default([]) %}
+    {% if range.from is defined and range.to is defined and range.from is not null and range.to is not null %}
+        {% set value = range.from ~ ',' ~ range.to %}
+        {% set rangeKey = (range.from + 0) ~ ',' ~ (range.to + 0) %}
+        {% set label = currency ~ ' ' ~ (range.from|currency) ~ ' a ' ~ currency ~ ' ' ~ (range.to|currency) %}
+        {% set priceChoices = priceChoices|merge([{
+            'label': label, 'field': 'prices', 'value': value, 'count': range.doc_count|default(null),
+            'checked': rangeKey in selectedPrices
+        }]) %}
+        {% set knownChoices = knownChoices|merge({('prices:' ~ rangeKey): true}) %}
+    {% endif %}
+{% endfor %}
+{% if priceChoices %}
+    {% set facetGroups = facetGroups|merge([{'title': 'Faixa de preço', 'choices': priceChoices}]) %}
+{% endif %}
+
+{% set selectedProperties = {
+    'properties': active.propertie|default([]),
+    'variants': active.variant|default([])
+} %}
+{% set propertyData = facets.properties|default([]) %}
+{% for property in propertyData.values|default(propertyData) %}
+    {% set choices = [] %}
+    {% for item in property.values|default([]) %}
+        {% set field = item.entity|default('') %}
+        {% if field in ['properties', 'variants'] and item.key|default('') is not empty %}
+            {% set value = property.key ~ '||' ~ item.key %}
+            {% set choices = choices|merge([{
+                'field': field, 'value': value, 'label': item.key,
+                'count': item.doc_count|default(null), 'checked': value in selectedProperties[field]
+            }]) %}
+            {% set knownChoices = knownChoices|merge({(field ~ ':' ~ value): true}) %}
+        {% endif %}
+    {% endfor %}
+    {% if choices %}
+        {% set group = {'title': property.key, 'choices': choices} %}
+        {% if property.key|lower|trim in shapeLabels %}
+            {% set shapeGroups = shapeGroups|merge([group]) %}
+        {% else %}
+            {% set facetGroups = facetGroups|merge([group]) %}
+        {% endif %}
+    {% endif %}
+{% endfor %}
+
+{% set appliedFields = selectedProperties|merge({
+    'categories': active.categories|default([]), 'brands': active.brand|default([]),
+    'availability': active.availability|default([]), 'prices': selectedPrices
+}) %}
+{% set hasActiveFilters = false %}
+{% set missingChoices = [] %}
+{% for field, values in appliedFields %}
+    {% for value in values %}
+        {% set hasActiveFilters = true %}
+        {% if not knownChoices[field ~ ':' ~ value]|default(false) %}
+            {% set label = value|replace({'||': ' — '}) %}
+            {% if field == 'prices' %}
+                {% set limits = value|split(',') %}
+                {% if limits|length == 2 %}
+                    {% set label = currency ~ ' ' ~ (limits[0]|currency) ~ ' a ' ~ currency ~ ' ' ~ (limits[1]|currency) %}
+                {% endif %}
+            {% endif %}
+            {% set missingChoices = missingChoices|merge([{
+                'field': field, 'value': value, 'label': label, 'count': null, 'checked': true,
+                'isShape': field in ['properties', 'variants'] and value|split('||')|first|lower|trim in shapeLabels
+            }]) %}
+        {% endif %}
+    {% endfor %}
+{% endfor %}
+{% if missingChoices %}
+    {% set facetGroups = [{'title': 'Filtros aplicados', 'choices': missingChoices}]|merge(facetGroups) %}
+{% endif %}
+
+{% set currentProducts = products|default([]) %}
+{% set resultCount = paginate is defined and paginate ? paginate.counter('{:count}')|striptags|trim : currentProducts|length %}
+{% set orderOptions = search.order_options|default([]) %}
+{% set selectedOrder = active.sort|default('') %}
+{% set comparisonEnabled = settings.compare|default(false) and links.compare|default('') and links.compare_add|default('') and links.compare_delete|default('') %}
+
+<div class="eyewear-container eyewear-listing">
+    {% element 'snippets/breadcrumb' {
+        'currentLabel': listingIsSearch ? 'Busca' : listingTitle,
+        'currentUrl': listingResetUrl
+    } %}
+    <header class="eyewear-listing-heading">
+        <div>
+            <h1>{{ listingTitle|e }}</h1>
+            {% if listingDescription|trim %}
+                <div class="eyewear-listing-description">{{ listingDescription|raw }}</div>
+            {% endif %}
+        </div>
+        {% if resultCount is not empty %}
+            <p class="eyewear-listing-total">{{ resultCount|e }} {{ resultCount == '1' ? 'produto' : 'produtos' }}</p>
+        {% endif %}
+    </header>
+
+    {% if listingBanner %}
+        <div class="eyewear-listing-banner">{{ listingBanner }}</div>
+    {% endif %}
+
+    <form method="get" {% if listingFormAction %}action="{{ listingFormAction|e }}"{% endif %} class="eyewear-listing-form" data-product-listing>
+        <input type="hidden" name="loja" value="{{ store.id|e }}">
+        {% if listingCategoryId %}
+            <input type="hidden" name="categoria" value="{{ listingCategoryId|e }}">
+        {% endif %}
+        {% if listingSearchTerm %}
+            <input type="hidden" name="palavra_busca" value="{{ listingSearchTerm|e }}">
+        {% endif %}
+
+        {% if shapeGroups %}
+            <div class="eyewear-listing-shapes">
+                {% for group in shapeGroups %}
+                    {% element 'snippets/listing-filter-group' {
+                        'filterGroup': group, 'filterGroupId': 'shape-' ~ loop.index, 'filterChips': true
+                    } %}
+                {% endfor %}
+                <button type="button" class="eyewear-listing-apply" data-listing-clear-shapes hidden>Todos os formatos</button>
+                <button type="submit" class="eyewear-listing-apply">Aplicar formato</button>
+            </div>
+        {% endif %}
+
+        <div class="eyewear-listing-layout{% if facetGroups %} eyewear-listing-layout--filterable{% endif %}">
+            <div class="eyewear-listing-toolbar">
+                <p><strong>{{ currentProducts|length }}</strong> {{ currentProducts|length == 1 ? 'produto nesta página' : 'produtos nesta página' }}</p>
+                <div class="eyewear-listing-tools">
+                    {% if facetGroups %}
+                        <button type="button" class="eyewear-listing-apply eyewear-listing-filter-toggle"
+                                aria-controls="listing-filters" aria-expanded="true" data-listing-filter-toggle hidden>Filtros</button>
+                    {% endif %}
+                    {% if hasActiveFilters %}
+                        <a class="eyewear-listing-clear" href="{{ listingResetUrl|e }}">Limpar filtros</a>
+                    {% endif %}
+                    {% if comparisonEnabled %}
+                        <a class="eyewear-listing-compare-link" href="{{ links.compare|e }}">Ver comparação</a>
+                    {% endif %}
+                    {% if orderOptions %}
+                        <div class="eyewear-listing-sort">
+                            <label for="listing-sort">Ordenar por</label>
+                            <select name="order" id="listing-sort">
+                                <option value="">Padrão da loja</option>
+                                {% for option in orderOptions %}
+                                    <option value="{{ option.value|e }}"{% if selectedOrder is not empty and selectedOrder == option.value %} selected{% endif %}>{{ option.name|e }}</option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" class="eyewear-listing-apply">Ordenar</button>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if facetGroups %}
+                <aside id="listing-filters" class="eyewear-listing-filters" aria-labelledby="listing-filters-title">
+                    <h2 id="listing-filters-title">Filtros</h2>
+                    {% for group in facetGroups %}
+                        {% element 'snippets/listing-filter-group' {
+                            'filterGroup': group, 'filterGroupId': 'facet-' ~ loop.index, 'filterChips': false
+                        } %}
+                    {% endfor %}
+                    <button type="submit" class="eyewear-button">Aplicar filtros</button>
+                </aside>
+            {% endif %}
+
+            <section class="eyewear-listing-results" aria-labelledby="listing-results-title">
+                <h2 id="listing-results-title" class="eyewear-visually-hidden">Produtos</h2>
+                {% if currentProducts %}
+                    <ul class="eyewear-listing-products">
+                        {% for product in currentProducts %}
+                            <li class="eyewear-listing-item">
+                                {% element 'snippets/product-card' {'product': product} %}
+                                {% if comparisonEnabled %}
+                                    {% element 'snippets/listing-compare' {'product': product} %}
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                    {% element 'snippets/listing-pagination' %}
+                {% else %}
+                    <div class="eyewear-listing-empty">
+                        {% if hasActiveFilters %}
+                            <h3>Nenhum produto corresponde aos filtros</h3>
+                            <p>Ajuste os filtros ou limpe a seleção para ampliar os resultados.</p>
+                            <a class="eyewear-button" href="{{ listingResetUrl|e }}">Limpar filtros</a>
+                        {% elseif listingIsSearch %}
+                            <h3>{% if listingSearchTerm %}Nenhum produto encontrado{% else %}O que você procura?{% endif %}</h3>
+                            <p>Busque por nome, marca ou código do produto.</p>
+                            <a class="eyewear-button" href="#store-search">Ir para a busca</a>
+                        {% else %}
+                            <h3>Esta categoria está sem produtos</h3>
+                            <a class="eyewear-button" href="{{ links.map|default(links.home)|e }}">Explorar categorias</a>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </section>
+        </div>
+    </form>
+</div>
