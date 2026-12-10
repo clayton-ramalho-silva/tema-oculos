@@ -1,0 +1,58 @@
+{% set desktopBanner = banners.home|default({}) %}
+{% set mobileBanner = banners.mobile|default({}) %}
+{% set desktopSlides = desktopBanner.slides|default([]) %}
+{% set mobileSlides = mobileBanner.slides|default([]) %}
+{% if not desktopSlides and desktopBanner.src|default('') %}
+    {% set desktopSlides = [{
+        'image': desktopBanner.src, 'link': desktopBanner.tracked_link|default(desktopBanner.link|default('')),
+        'label': desktopBanner.alt|default(''), 'target': desktopBanner.target|default(''),
+        'width': desktopBanner.width|default(0), 'height': desktopBanner.height|default(0)
+    }] %}
+{% endif %}
+{% if not mobileSlides and mobileBanner.src|default('') %}
+    {% set mobileSlides = [{
+        'image': mobileBanner.src, 'link': mobileBanner.tracked_link|default(mobileBanner.link|default('')),
+        'label': mobileBanner.alt|default(''), 'target': mobileBanner.target|default(''),
+        'width': mobileBanner.width|default(0), 'height': mobileBanner.height|default(0)
+    }] %}
+{% endif %}
+{% set desktopImages = [] %}
+{% for slide in desktopSlides %}
+    {% if slide.image|default('') %}{% set desktopImages = desktopImages|merge([slide]) %}{% endif %}
+{% endfor %}
+{% set mobileImages = [] %}
+{% for slide in mobileSlides %}
+    {% if slide.image|default('') %}{% set mobileImages = mobileImages|merge([slide]) %}{% endif %}
+{% endfor %}
+
+{% set primaryNative = banner.home|default('') %}
+{% set mobileNative = banner.mobile|default('') %}
+{% set useMobile = utils.is_mobile|default(false) %}
+{% set selectedNative = useMobile ? mobileNative|default(primaryNative) : primaryNative|default(mobileNative) %}
+{% set useNative = useMobile ? (mobileNative and not mobileImages) : (primaryNative and not desktopImages) %}
+
+{% if selectedNative and (useNative or (not desktopImages and not mobileImages)) %}
+    <section class="eyewear-hero eyewear-hero-native" aria-label="Destaques da loja">
+        <h1 class="eyewear-visually-hidden">{{ store.name|e }}</h1>
+        {{ selectedNative }}
+    </section>
+{% elseif desktopImages or mobileImages %}
+    <div class="eyewear-hero">
+        <h1 class="eyewear-visually-hidden">{{ store.name|e }}</h1>
+        {% if desktopImages and mobileImages %}
+            {% element 'snippets/home-carousel' {'slides': desktopImages, 'variant': 'desktop', 'media': '(min-width: 56rem)'} %}
+            {% element 'snippets/home-carousel' {'slides': mobileImages, 'variant': 'mobile', 'media': 'not all and (min-width: 56rem)'} %}
+        {% else %}
+            {% element 'snippets/home-carousel' {'slides': desktopImages|default(mobileImages), 'variant': 'all', 'media': ''} %}
+        {% endif %}
+    </div>
+{% else %}
+    <section class="eyewear-hero eyewear-hero-fallback" aria-labelledby="home-title">
+        <div class="eyewear-container">
+            <h1 id="home-title">{{ store.name|e }}</h1>
+            {% if categories|default([]) %}
+                <a class="eyewear-button" href="#home-categories-title">Explorar categorias</a>
+            {% endif %}
+        </div>
+    </section>
+{% endif %}

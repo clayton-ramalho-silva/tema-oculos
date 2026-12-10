@@ -1,1 +1,79 @@
-<!-- Insira o conteúdo aqui -->
+{% set canBuy = product.available|default(false) and not product.upon_request|default(false)
+    and (product.stock|default(0) > 0 or settings.without_stock_sale|default(false)) %}
+{% set reference = settings.show_reference|default(false) ? product.reference|default('') : '' %}
+{% set reviewsEnabled = productTabs.comments|default(null) is not null or settings.show_product_review|default(false) %}
+{% set reviewCount = product.ranking.count|default(0) %}
+{% set promotionBanner = productHelper.banner() %}
+
+<article class="eyewear-container eyewear-pdp" data-product-page data-product-id="{{ product.id|e }}">
+    {% element 'snippets/breadcrumb' {'currentLabel': product.name, 'currentUrl': product.link|default('')} %}
+
+    <div class="eyewear-pdp-overview">
+        {% element 'snippets/product-gallery' %}
+
+        <section class="eyewear-pdp-info" aria-labelledby="product-title">
+            {% if reference or product.new|default(false) or product.featured|default(false) or product.free_shipping|default(false) or product.additional_button|default(false) %}
+                <div class="eyewear-pdp-identity">
+                    {% if reference %}<p class="eyewear-pdp-reference">Ref. <span>{{ reference|e }}</span></p>{% endif %}
+                    {% if product.new|default(false) or product.featured|default(false) or product.free_shipping|default(false) or product.additional_button|default(false) %}
+                        <ul class="eyewear-pdp-badges" aria-label="Selos do produto">
+                            {% if product.new|default(false) %}<li>Lançamento</li>{% endif %}
+                            {% if product.featured|default(false) %}<li>Destaque</li>{% endif %}
+                            {% if product.free_shipping|default(false) %}<li>Frete grátis</li>{% endif %}
+                            {% if product.additional_button|default(false) and Image('additional_button') %}
+                                <li>{{ Image('additional_button') }}</li>
+                            {% endif %}
+                        </ul>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            <h1 id="product-title">{{ product.name|e }}</h1>
+
+            {% if reviewsEnabled and reviewCount > 0 %}
+                <a class="eyewear-pdp-rating" href="#pdp-reviews">
+                    <span aria-hidden="true">★</span> {{ product.ranking.rating|default(0)|number_format(1, ',', '') }}
+                    · {{ reviewCount|e }} {{ reviewCount == 1 ? 'avaliação' : 'avaliações' }}
+                </a>
+            {% endif %}
+            {% if promotionBanner %}<div class="eyewear-pdp-promotion">{{ promotionBanner }}</div>{% endif %}
+
+            {% element 'snippets/product-buy' {'canBuy': canBuy} %}
+        </section>
+    </div>
+
+    {% if canBuy %}
+        {% set bundle = productHelper.bundle() %}
+        {% if bundle %}
+            <section class="eyewear-pdp-card" aria-labelledby="pdp-bundle-title">
+                <h2 id="pdp-bundle-title">Compre junto</h2>
+                <div class="eyewear-pdp-native">{{ bundle }}</div>
+            </section>
+        {% endif %}
+    {% endif %}
+
+    {% element 'snippets/product-details' {'reviewsEnabled': reviewsEnabled, 'reviewCount': reviewCount, 'reference': reference} %}
+
+    {% set related = [] %}
+    {% for item in product.related_products|default([]) %}
+        {% if item.id != product.id and item.link|default('') and related|length < 4 %}
+            {% set related = related|merge([item]) %}
+        {% endif %}
+    {% endfor %}
+    {% if related %}
+        <section class="eyewear-pdp-related" aria-labelledby="pdp-related-title">
+            <h2 id="pdp-related-title">Quem viu, também gostou</h2>
+            <ul class="eyewear-pdp-related-grid">
+                {% for item in related %}
+                    <li>{% element 'snippets/product-card' {'product': item} %}</li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+
+    {% set history %}{% element 'snippets/history' %}{% endset %}
+    {% if history|trim %}
+        <section class="eyewear-pdp-history" aria-label="Histórico de navegação">{{ history }}</section>
+    {% endif %}
+</article>
+{% element 'snippets/product-structured-data' %}

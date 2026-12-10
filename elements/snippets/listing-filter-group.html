@@ -1,0 +1,19 @@
+<fieldset class="eyewear-filter-group{% if filterChips %} eyewear-filter-group--chips{% endif %}">
+    <legend>{{ filterGroup.title|e }}</legend>
+    <ul>
+        {% for choice in filterGroup.choices %}
+            {% set choiceId = 'listing-filter-' ~ filterGroupId ~ '-' ~ loop.index %}
+            <li>
+                <input type="checkbox" name="{{ choice.field|e }}[]" value="{{ choice.value|e }}"
+                       id="{{ choiceId }}"{% if filterChips or choice.isShape|default(false) %} data-listing-shape{% endif %}
+                       {% if choice.checked %}checked{% endif %}>
+                <label for="{{ choiceId }}">
+                    <span>{{ choice.label|e }}</span>
+                    {% if choice.count is not null %}
+                        <span class="eyewear-filter-count">({{ choice.count|e }})</span>
+                    {% endif %}
+                </label>
+            </li>
+        {% endfor %}
+    </ul>
+</fieldset>

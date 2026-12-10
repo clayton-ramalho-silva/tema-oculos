@@ -1,0 +1,11 @@
+{% set pixPrice = null %}
+{% for option in options %}
+    {% if option.plots|default(0) == 1 and option.value|default(0) > 0 and 'pix' in (option.display_name|default('')|lower) %}
+        {% if pixPrice is null or option.value < pixPrice %}
+            {% set pixPrice = option.value %}
+        {% endif %}
+    {% endif %}
+{% endfor %}
+{% if pixPrice is not null %}
+    <span class="eyewear-product-pix">{{ settings.currency|e }} {{ pixPrice|currency }} no Pix</span>
+{% endif %}

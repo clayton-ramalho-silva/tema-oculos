@@ -1,0 +1,45 @@
+{% set photos = [] %}
+{% for image in product.images|default([]) %}
+    {% if image.full|default(image.large|default('')) %}
+        {% set photos = photos|merge([image]) %}
+    {% endif %}
+{% endfor %}
+
+<section class="eyewear-pdp-gallery" aria-label="Galeria do produto" data-product-gallery>
+    <div class="eyewear-pdp-media" data-product-media>
+        {% for image in photos %}
+            {% set source = image.full|default(image.large|default('')) %}
+            <a class="eyewear-pdp-frame" href="{{ source|e }}" id="pdp-photo-{{ loop.index }}" data-product-frame>
+                <img src="{{ source|e }}" alt="{{ (product.name ~ ' · Foto ' ~ loop.index)|e }}"
+                     {% if loop.first %}fetchpriority="high"{% else %}loading="lazy" decoding="async"{% endif %}>
+            </a>
+        {% else %}
+            <div class="eyewear-pdp-placeholder">
+                <svg aria-hidden="true" viewBox="0 0 48 28">
+                    <path d="M3 13 7 5m38 8-4-8M21 14a4 4 0 0 1 6 0"/>
+                    <rect x="3" y="10" width="18" height="13" rx="6"/>
+                    <rect x="27" y="10" width="18" height="13" rx="6"/>
+                </svg>
+                <span>Imagem indisponível</span>
+            </div>
+        {% endfor %}
+    </div>
+
+    <nav class="eyewear-pdp-thumbs" aria-label="Fotos do produto" data-product-thumbs{% if photos|length <= 1 %} hidden{% endif %}>
+        {% if photos|length > 1 %}
+            {% for image in photos %}
+                <a href="#pdp-photo-{{ loop.index }}" aria-label="Ver foto {{ loop.index }} de {{ photos|length }}"{% if loop.first %} aria-current="true"{% endif %}>
+                    <img src="{{ image.medium|default(image.large|default(image.full|default('')))|e }}" alt="" width="64" height="64" loading="lazy" decoding="async">
+                </a>
+            {% endfor %}
+        {% endif %}
+    </nav>
+    <p class="eyewear-visually-hidden" role="status" data-gallery-status></p>
+
+    {% if product.video|default('') %}
+        <a class="eyewear-pdp-video" href="{{ product.video|e }}" target="_blank" rel="noopener noreferrer">
+            <span aria-hidden="true">▶</span> Ver vídeo do produto
+            <span class="eyewear-visually-hidden">(abre em uma nova aba)</span>
+        </a>
+    {% endif %}
+</section>

@@ -1,0 +1,62 @@
+{% set currentPrice = product.price_offer > 0 ? product.price_offer : product.price %}
+<article class="eyewear-product-card">
+    <div class="eyewear-product-media">
+        {% set picture = product.images[0]|default(null) %}
+        {% set imageUrl = picture.full|default(picture.large|default('')) %}
+        {% if imageUrl %}
+            <img src="{{ imageUrl|e }}" alt="" loading="lazy" decoding="async">
+        {% else %}
+            <svg class="eyewear-product-placeholder" aria-hidden="true" viewBox="0 0 48 28">
+                <path d="M3 13 7 5m38 8-4-8M21 14a4 4 0 0 1 6 0"/>
+                <rect x="3" y="10" width="18" height="13" rx="6"/>
+                <rect x="27" y="10" width="18" height="13" rx="6"/>
+            </svg>
+        {% endif %}
+        {% set extraBadge = product.additional_button|default(false) ? Image('additional_button') : '' %}
+        {% set progressiveBadges = [] %}
+        {% for discount in product.ProgressiveDiscounts|default([]) %}
+            {% if discount.tag|default('') or discount.name|default('') %}
+                {% set progressiveBadges = progressiveBadges|merge([discount.tag|default(discount.name|default(''))]) %}
+            {% endif %}
+        {% endfor %}
+        {% if product.new or product.featured or product.free_shipping or extraBadge or progressiveBadges %}
+            <ul class="eyewear-product-badges">
+                {% if product.new %}<li>Lançamento</li>{% endif %}
+                {% if product.featured %}<li>Destaque</li>{% endif %}
+                {% if product.free_shipping %}<li>Frete grátis</li>{% endif %}
+                {% if extraBadge %}<li>{{ extraBadge }}</li>{% endif %}
+                {% for badge in progressiveBadges %}<li>{{ badge|striptags|e }}</li>{% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+    <div class="eyewear-product-info">
+        <h3><a href="{{ product.link|e }}">{{ product.name|e }}</a></h3>
+        {% if product.upon_request %}
+            <p>Sob consulta</p>
+        {% elseif not product.available or (product.stock <= 0 and not settings.without_stock_sale) %}
+            <p>Indisponível</p>
+        {% elseif product.show_price %}
+            <div class="eyewear-product-price">
+                {% if product.price_offer > 0 and product.price > product.price_offer %}
+                    <s>{{ settings.currency|e }} {{ product.price|currency }}</s>
+                {% endif %}
+                <strong>{% if product.has_other_prices %}A partir de {% endif %}{{ settings.currency|e }} {{ currentPrice|currency }}</strong>
+                {% if not product.has_other_prices %}
+                    {% element 'snippets/product-pix' {'options': product.payment_option_details|default([])} %}
+                {% endif %}
+                {% if product.payment %}<div class="eyewear-product-payment">{{ product.payment }}</div>{% endif %}
+            </div>
+        {% endif %}
+        <span class="eyewear-product-action eyewear-button" aria-hidden="true">Ver produto</span>
+        {% if pages.current|default('') in ['home', 'catalog', 'search']
+            and product.available|default(false) and not product.upon_request|default(false)
+            and product.show_price|default(false) and (product.stock|default(0) > 0 or settings.without_stock_sale|default(false))
+            and not product.has_variation|default(false) and not product.is_kit|default(false)
+            and not product.additional_information|default('') and not product.has_other_prices|default(false)
+            and product.id|default(0) > 0 %}
+            <button type="button" class="eyewear-button eyewear-quick-add"
+                    data-cart-add="{{ product.id|e }}" data-cart-product-link="{{ product.link|e }}"
+                    aria-label="Adicionar {{ product.name|e }} à sacola" hidden>Adicionar à sacola</button>
+        {% endif %}
+    </div>
+</article>

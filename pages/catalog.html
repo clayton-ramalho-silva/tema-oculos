@@ -1,1 +1,10 @@
-<!-- Insira o conteúdo aqui -->
+{% element 'snippets/product-listing' {
+    'listingTitle': category.name|default('Categoria'),
+    'listingDescription': category.small_description|default(''),
+    'listingBanner': banner.title|default(''),
+    'listingCategoryId': category.id|default(''),
+    'listingSearchTerm': '',
+    'listingFormAction': category.link|default('')|split('?')|first,
+    'listingResetUrl': category.link|default(links.home),
+    'listingIsSearch': false
+} %}

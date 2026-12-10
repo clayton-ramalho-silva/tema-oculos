@@ -1,0 +1,38 @@
+<section class="eyewear-home-carousel eyewear-home-carousel--{{ variant }}"
+         aria-label="Destaques da loja"{% if slides|length > 1 %} data-home-carousel{% endif %}>
+    <ul class="eyewear-home-slides" id="home-slides-{{ variant }}">
+        {% for slide in slides %}
+            {% set label = slide.label|default('')|trim %}
+            {% set url = slide.link|default('') %}
+            <li class="eyewear-home-slide">
+                {% if url %}<a href="{{ url|e }}" rel="noopener noreferrer"{% if slide.target|default('') == '_blank' %} target="_blank"{% endif %}>{% endif %}
+                {% if media %}<picture><source media="{{ media }}" srcset="{{ slide.image|e }}">{% endif %}
+                <img src="{{ (media ? 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7' : slide.image)|e }}"
+                     alt="{{ label|default(url ? 'Ver campanha ' ~ loop.index : '')|e }}"
+                     {% if slide.width|default(0) > 0 and slide.height|default(0) > 0 %}
+                         width="{{ slide.width|e }}" height="{{ slide.height|e }}"
+                     {% endif %}
+                     {% if loop.first %}fetchpriority="high"{% else %}loading="lazy" decoding="async"{% endif %}>
+                {% if media %}</picture>{% endif %}
+                {% if url %}</a>{% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+    {% if slides|length > 1 %}
+        <div class="eyewear-home-carousel-controls" data-carousel-controls hidden>
+            <button type="button" class="eyewear-home-carousel-arrow" data-carousel-step="-1"
+                    aria-controls="home-slides-{{ variant }}" aria-label="Campanha anterior">‹</button>
+            <div class="eyewear-home-carousel-pages" role="group" aria-label="Selecionar campanha">
+                {% for slide in slides %}
+                    <button type="button" data-carousel-slide="{{ loop.index0 }}"
+                            aria-controls="home-slides-{{ variant }}"
+                            aria-label="Mostrar campanha {{ loop.index }} de {{ slides|length }}"
+                            {% if loop.first %}aria-current="true"{% endif %}></button>
+                {% endfor %}
+            </div>
+            <button type="button" class="eyewear-home-carousel-arrow" data-carousel-step="1"
+                    aria-controls="home-slides-{{ variant }}" aria-label="Próxima campanha">›</button>
+        </div>
+        <p class="eyewear-visually-hidden" role="status" data-carousel-status></p>
+    {% endif %}
+</section>

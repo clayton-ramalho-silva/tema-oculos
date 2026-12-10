@@ -1,0 +1,11 @@
+{% set compared = product.compare|default(product.compared_product|default(false)) %}
+<div class="compare-buttons eyewear-listing-compare">
+    <a data-compare="add" href="{{ (links.compare_add ~ product.id)|e }}"{% if compared %} class="compare-hidden"{% endif %}>
+        <span class="filter-checkbox" aria-hidden="true"></span> Comparar
+        <span class="eyewear-visually-hidden">{{ product.name|e }}</span>
+    </a>
+    <a data-compare="remove" href="{{ (links.compare_delete ~ product.id)|e }}"{% if not compared %} class="compare-hidden"{% endif %}>
+        <span class="filter-checkbox checked" aria-hidden="true"></span> Remover da comparação
+        <span class="eyewear-visually-hidden">{{ product.name|e }}</span>
+    </a>
+</div>

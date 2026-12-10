@@ -1,0 +1,36 @@
+{% set photos = [] %}
+{% for image in product.images|default([]) %}
+    {% set source = image.full|default(image.large|default('')) %}
+    {% if source starts with '//' %}{% set source = 'https:' ~ source %}{% endif %}
+    {% if source starts with 'https://' or source starts with 'http://' %}
+        {% set photos = photos|merge([source]) %}
+    {% endif %}
+{% endfor %}
+
+{% set item = {'@context': 'https://schema.org', '@type': 'Product', 'name': product.name} %}
+{% if photos %}{% set item = item|merge({'image': photos}) %}{% endif %}
+{% if product.brand|default('') %}
+    {% set item = item|merge({'brand': {'@type': 'Brand', 'name': product.brand}}) %}
+{% endif %}
+
+{% set price = product.price_offer|default(0) > 0 ? product.price_offer : product.price|default(0) %}
+{% if product.show_price|default(false) and settings.currency|default('') == 'R$' and price > 0
+    and product.available|default(false) and not product.upon_request|default(false)
+    and not product.has_variation|default(false) and not product.variants|default([])
+    and not product.has_other_prices|default(false) and not product.is_kit|default(false) %}
+    {% set offer = {
+        '@type': 'Offer',
+        'priceCurrency': 'BRL',
+        'price': price|number_format(2, '.', ''),
+        'availability': product.stock|default(0) > 0 or settings.without_stock_sale|default(false)
+            ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock'
+    } %}
+    {% set canonicalLink = product.link|default('')|split('?opencode_theme=')|first %}
+    {% if (canonicalLink starts with 'https://' or canonicalLink starts with 'http://') and 'opencode_theme=' not in canonicalLink %}
+        {% set offer = offer|merge({'url': canonicalLink}) %}
+    {% endif %}
+    {% set item = item|merge({'offers': offer}) %}
+{% endif %}
+
+{# Use JSON_HEX_TAG so text from the catalog cannot end the script element. #}
+<script type="application/ld+json">{{ item|json_encode(1)|raw }}</script>

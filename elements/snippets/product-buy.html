@@ -1,0 +1,85 @@
+{% set hasVariants = product.has_variation|default(false) or product.variants|default([]) %}
+{% set showPrice = product.show_price|default(false) %}
+{% set pricing = productHelper.pricing() %}
+
+{% if not canBuy %}
+    <div class="eyewear-pdp-unavailable">
+        <h2>{{ product.upon_request|default(false) ? 'Produto sob consulta' : 'Produto indisponível' }}</h2>
+        {% if hasVariants %}
+            <div class="eyewear-pdp-native eyewear-pdp-variants" data-product-variants>{{ productHelper.variants() }}</div>
+        {% endif %}
+        <div class="eyewear-pdp-native eyewear-pdp-price">{{ pricing }}</div>
+        {% if product.upon_request|default(false) and not pricing|trim %}
+            <a class="eyewear-button" href="{{ links.contact|e }}">Consultar disponibilidade</a>
+        {% endif %}
+    </div>
+{% else %}
+    {% set gifts = productHelper.gifts() %}
+    {% set formOutput = productHelper.form() %}
+    <form id="form_comprar" class="eyewear-pdp-buy-form{% if product.is_kit|default(false) %} is-kit{% endif %}{% if gifts %} has-gift{% endif %}"
+          method="post" data-app="product.buy-form" data-id="{{ product.id|e }}" action="{{ (links.cart_add ~ product.id)|e }}">
+        {% if showPrice %}
+            <div class="eyewear-pdp-native eyewear-pdp-price">
+                {{ pricing }}
+                {% if not hasVariants and 'pix' not in (pricing|striptags|lower) %}
+                    {% element 'snippets/product-pix' {'options': product.payment_option_details|default([])} %}
+                {% endif %}
+            </div>
+        {% endif %}
+
+        {% if settings.show_product_stock|default(false) and product.stock|default(0) > 0 and not hasVariants %}
+            <p class="eyewear-pdp-stock">Em estoque: {{ product.stock|e }}</p>
+        {% endif %}
+        {% if product.availability|default('') and not hasVariants %}
+            <p class="eyewear-pdp-availability">{{ product.availability|e }}</p>
+        {% endif %}
+
+        {% if hasVariants %}
+            <div class="eyewear-pdp-native eyewear-pdp-variants" data-product-variants>{{ productHelper.variants() }}</div>
+        {% endif %}
+
+        {% if product.is_kit|default(false) %}
+            <div class="eyewear-pdp-native eyewear-pdp-kit">{{ productHelper.kit() }}</div>
+        {% endif %}
+        {% if product.additional_information|default('') %}
+            <div class="eyewear-pdp-native eyewear-pdp-fields">{{ product.additional_information|raw }}</div>
+        {% endif %}
+        {% if gifts %}
+            <div class="eyewear-pdp-native eyewear-pdp-gifts">{{ gifts }}</div>
+        {% endif %}
+
+        {% set discounts = product.ProgressiveDiscounts|default(ProgressiveDiscounts|default([])) %}
+        {% if discounts %}
+            <ul class="eyewear-pdp-discounts" aria-label="Descontos progressivos">
+                {% for discount in discounts %}
+                    {% if discount.description|default('') or discount.name|default('') %}
+                        <li>{{ discount.description|default(discount.name|default('')) }}</li>
+                    {% endif %}
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        {{ productHelper.bonus() }}
+        {% if product.additional_message|default('') %}
+            <div class="eyewear-pdp-message">{{ product.additional_message|raw }}</div>
+        {% endif %}
+
+        <div class="eyewear-pdp-native eyewear-pdp-buy-controls" data-buy-product="box">{{ formOutput }}</div>
+    </form>
+
+    {% set wishlist = productHelper.wishlist() %}
+    {% if wishlist %}<div class="eyewear-pdp-native eyewear-pdp-wishlist">{{ wishlist }}</div>{% endif %}
+
+    {% if not product.virtual_product|default(false) and (settings.show_shipping_simulator is not defined or settings.show_shipping_simulator) %}
+        {% set shipping = productHelper.shipping() %}
+        {% if shipping %}
+            <section class="eyewear-pdp-shipping" aria-labelledby="pdp-shipping-title">
+                <h2 id="pdp-shipping-title">Calcular frete e prazo</h2>
+                <div class="eyewear-pdp-native">{{ shipping }}</div>
+            </section>
+        {% endif %}
+    {% endif %}
+
+    {% set share = productHelper.social() %}
+    {% if share %}<div class="eyewear-pdp-native eyewear-pdp-share" aria-label="Compartilhar produto">{{ share }}</div>{% endif %}
+{% endif %}
