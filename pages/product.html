@@ -1,9 +1,15 @@
-{% set canBuy = product.available|default(false) and not product.upon_request|default(false)
+{% import 'elements/snippets/catalog-options.html' as catalog %}
+{% set quoteProduct = catalog.quote_product(settings, product.id|default(''))|trim %}
+{% set priceVisible = product.show_price|default(false) and not quoteProduct %}
+{% set canBuy = priceVisible and product.available|default(false) and not product.upon_request|default(false)
     and (product.stock|default(0) > 0 or settings.without_stock_sale|default(false)) %}
 {% set reference = settings.show_reference|default(false) ? product.reference|default('') : '' %}
-{% set reviewsEnabled = productTabs.comments|default(null) is not null or settings.show_product_review|default(false) %}
+{% set reviewsEnabled = settings.eyewear_pdp_reviews|default('native') != 'off'
+    and (productTabs.comments|default(null) is not null or settings.show_product_review|default(false)) %}
 {% set reviewCount = product.ranking.count|default(0) %}
-{% set promotionBanner = productHelper.banner() %}
+{% set promotionBanner = priceVisible ? productHelper.banner() : '' %}
+{% set shareMode = settings.eyewear_pdp_share|default('native') %}
+{% set extraBadge = priceVisible and product.additional_button|default(false) ? Image('additional_button') : '' %}
 
 <article class="eyewear-container eyewear-pdp" data-product-page data-product-id="{{ product.id|e }}">
     {% element 'snippets/breadcrumb' {'currentLabel': product.name, 'currentUrl': product.link|default('')} %}
@@ -11,18 +17,16 @@
     <div class="eyewear-pdp-overview">
         {% element 'snippets/product-gallery' %}
 
-        <section class="eyewear-pdp-info" aria-labelledby="product-title">
-            {% if reference or product.new|default(false) or product.featured|default(false) or product.free_shipping|default(false) or product.additional_button|default(false) %}
+        <section class="eyewear-pdp-info{% if settings.eyewear_pdp_layout|default('start') == 'center' %} eyewear-pdp-info--center{% endif %}" aria-labelledby="product-title">
+            {% if reference or product.new|default(false) or product.featured|default(false) or product.free_shipping|default(false) or extraBadge %}
                 <div class="eyewear-pdp-identity">
                     {% if reference %}<p class="eyewear-pdp-reference">Ref. <span>{{ reference|e }}</span></p>{% endif %}
-                    {% if product.new|default(false) or product.featured|default(false) or product.free_shipping|default(false) or product.additional_button|default(false) %}
+                    {% if product.new|default(false) or product.featured|default(false) or product.free_shipping|default(false) or extraBadge %}
                         <ul class="eyewear-pdp-badges" aria-label="Selos do produto">
                             {% if product.new|default(false) %}<li>Lançamento</li>{% endif %}
                             {% if product.featured|default(false) %}<li>Destaque</li>{% endif %}
                             {% if product.free_shipping|default(false) %}<li>Frete grátis</li>{% endif %}
-                            {% if product.additional_button|default(false) and Image('additional_button') %}
-                                <li>{{ Image('additional_button') }}</li>
-                            {% endif %}
+                            {% if extraBadge %}<li>{{ extraBadge }}</li>{% endif %}
                         </ul>
                     {% endif %}
                 </div>
@@ -38,7 +42,8 @@
             {% endif %}
             {% if promotionBanner %}<div class="eyewear-pdp-promotion">{{ promotionBanner }}</div>{% endif %}
 
-            {% element 'snippets/product-buy' {'canBuy': canBuy} %}
+            {% element 'snippets/product-buy' {'canBuy': canBuy, 'quoteProduct': quoteProduct, 'shareMode': shareMode} %}
+            {% if shareMode == 'email' %}{% element 'snippets/product-share' %}{% endif %}
         </section>
     </div>
 
@@ -55,7 +60,7 @@
     {% element 'snippets/product-details' {'reviewsEnabled': reviewsEnabled, 'reviewCount': reviewCount, 'reference': reference} %}
 
     {% set related = [] %}
-    {% for item in product.related_products|default([]) %}
+    {% for item in settings.eyewear_pdp_related|default('native') != 'off' ? product.related_products|default([]) : [] %}
         {% if item.id != product.id and item.link|default('') and related|length < 4 %}
             {% set related = related|merge([item]) %}
         {% endif %}

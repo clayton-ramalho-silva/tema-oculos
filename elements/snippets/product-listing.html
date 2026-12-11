@@ -115,7 +115,10 @@
 {% set resultCount = paginate is defined and paginate ? paginate.counter('{:count}')|striptags|trim : currentProducts|length %}
 {% set orderOptions = search.order_options|default([]) %}
 {% set selectedOrder = active.sort|default('') %}
-{% set comparisonEnabled = settings.compare|default(false) and links.compare|default('') and links.compare_add|default('') and links.compare_delete|default('') %}
+{% set comparisonEnabled = settings.eyewear_listing_comparison|default('native') != 'off'
+    and settings.compare|default(false) and links.compare|default('') and links.compare_add|default('') and links.compare_delete|default('') %}
+{% set filtersAbove = settings.eyewear_listing_filter_layout|default('sidebar') == 'top' %}
+{% set listView = settings.eyewear_listing_view|default('grid') == 'list' %}
 
 <div class="eyewear-container eyewear-listing">
     {% element 'snippets/breadcrumb' {
@@ -159,7 +162,7 @@
             </div>
         {% endif %}
 
-        <div class="eyewear-listing-layout{% if facetGroups %} eyewear-listing-layout--filterable{% endif %}">
+        <div class="eyewear-listing-layout{% if facetGroups %} eyewear-listing-layout--filterable{% endif %}{% if filtersAbove %} eyewear-listing-layout--filters-above{% endif %}"{% if filtersAbove %} data-listing-filters-above{% endif %}>
             <div class="eyewear-listing-toolbar">
                 <p><strong>{{ currentProducts|length }}</strong> {{ currentProducts|length == 1 ? 'produto nesta página' : 'produtos nesta página' }}</p>
                 <div class="eyewear-listing-tools">
@@ -203,7 +206,7 @@
             <section class="eyewear-listing-results" aria-labelledby="listing-results-title">
                 <h2 id="listing-results-title" class="eyewear-visually-hidden">Produtos</h2>
                 {% if currentProducts %}
-                    <ul class="eyewear-listing-products">
+                    <ul class="eyewear-listing-products{% if listView %} eyewear-listing-products--rows{% endif %}">
                         {% for product in currentProducts %}
                             <li class="eyewear-listing-item">
                                 {% element 'snippets/product-card' {'product': product} %}

@@ -1,0 +1,23 @@
+{# Values returned by these macros must be escaped by the attribute that consumes them. #}
+{% macro destination(value, httpsOnly) -%}
+    {%- set url = value|default('')|trim -%}
+    {%- set https = url matches '~^https://[a-z0-9.-]+(?::[0-9]{1,5})?(?:[/?#]|$)~i' -%}
+    {%- set local = url starts with '/' and not (url starts with '//') -%}
+    {%- if not (url matches '~[[:space:][:cntrl:]\\x5c]~') and (https or (not httpsOnly and local)) -%}
+        {{- url|raw -}}
+    {%- endif -%}
+{%- endmacro %}
+
+{% macro profile(value, domains) -%}
+    {%- set url = value|default('')|trim -%}
+    {%- set pattern = '~^https://(?:(?:www|m|[a-z]{2}(?:-[a-z]{2})?)[.])?(?:' ~ domains ~ ')/[^/?#[:space:][:cntrl:]\\x5c][^[:space:][:cntrl:]\\x5c]*$~i' -%}
+    {%- if url matches pattern -%}{{- url|raw -}}{%- endif -%}
+{%- endmacro %}
+
+{% macro whatsapp(value, message) -%}
+    {%- set number = value|default('')|trim|replace({' ': '', '+': '', '(' : '', ')': '', '-': '', '.': ''}) -%}
+    {%- set text = message|default('')|trim -%}
+    {%- if number matches '/^[1-9][0-9]{9,14}$/' -%}
+        {{- ('https://wa.me/' ~ number ~ (text ? '?text=' ~ text|url_encode : ''))|raw -}}
+    {%- endif -%}
+{%- endmacro %}

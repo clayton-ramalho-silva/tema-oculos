@@ -1,5 +1,9 @@
+{% set dotsColor = settings.eyewear_hero_dots_color|default('')|trim %}
+{% set arrowsColor = settings.eyewear_hero_arrows_color|default('')|trim %}
 <section class="eyewear-home-carousel eyewear-home-carousel--{{ variant }}"
-         aria-label="Destaques da loja"{% if slides|length > 1 %} data-home-carousel{% endif %}>
+         aria-label="Destaques da loja"{% if slides|length > 1 %} data-home-carousel
+         {% if carouselAuto|default(false) %}data-carousel-auto="{{ interval|default(6)|e }}"{% if pauseOnHover|default(false) %} data-carousel-pause-hover{% endif %}{% endif %}{% endif %}
+         {% if dotsColor matches '/^#[0-9a-fA-F]{6}$/' or arrowsColor matches '/^#[0-9a-fA-F]{6}$/' %}style="{% if dotsColor matches '/^#[0-9a-fA-F]{6}$/' %}--eye-hero-dots:{{ dotsColor }};{% endif %}{% if arrowsColor matches '/^#[0-9a-fA-F]{6}$/' %}--eye-hero-arrows:{{ arrowsColor }};{% endif %}"{% endif %}>
     <ul class="eyewear-home-slides" id="home-slides-{{ variant }}">
         {% for slide in slides %}
             {% set label = slide.label|default('')|trim %}
@@ -32,6 +36,7 @@
             </div>
             <button type="button" class="eyewear-home-carousel-arrow" data-carousel-step="1"
                     aria-controls="home-slides-{{ variant }}" aria-label="Próxima campanha">›</button>
+            {% if carouselAuto|default(false) %}<button type="button" class="eyewear-home-carousel-motion" data-carousel-toggle hidden>Pausar rotação</button>{% endif %}
         </div>
         <p class="eyewear-visually-hidden" role="status" data-carousel-status></p>
     {% endif %}

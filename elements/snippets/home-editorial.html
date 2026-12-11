@@ -1,0 +1,28 @@
+{% import 'elements/snippets/navigation-urls.html' as urls %}
+{% if settings.eyewear_editorial_enabled|default('off') == 'on' %}
+    {% set title = settings.eyewear_editorial_title|default('')|trim %}
+    {% set text = settings.eyewear_editorial_text|default('')|trim %}
+    {% set brand = settings.eyewear_editorial_brand|default('')|trim %}
+    {% set logo = settings.eyewear_editorial_logo|default('')|trim %}
+    {% set hasLogo = logo matches '~^/?img/(?:[a-z0-9_-]+/)*[a-z0-9_-]+[.](?:png|jpe?g)$~i' %}
+    {% set url = urls.destination(settings.eyewear_editorial_cta_url|default(''), false)|trim %}
+    {% set image %}{% element 'snippets/home-banner-slot' {'position': 'extra11', 'fallbackLabel': 'Ver campanha'} %}{% endset %}
+    {% if title or text or brand or hasLogo or image|trim or url %}
+        <section class="eyewear-container eyewear-home-section" aria-label="Campanha editorial" data-home-deferred>
+            <div class="eyewear-home-editorial{% if image|trim %} eyewear-home-editorial--with-image{% endif %}">
+                {% if image|trim %}
+                    <div class="eyewear-home-editorial-media{% if settings.eyewear_editorial_motion|default('static') == 'parallax' %} eyewear-home-editorial-media--parallax{% endif %}">{{ image }}</div>
+                {% endif %}
+                {% if title or text or brand or hasLogo or url %}
+                    <div class="eyewear-home-editorial-copy">
+                        {% if hasLogo %}<img class="eyewear-home-editorial-logo" src="{{ asset(logo)|e }}" alt="{{ brand ? '' : store.name|e }}" loading="lazy" decoding="async">{% endif %}
+                        {% if brand %}<p class="eyewear-home-editorial-brand">{{ brand|e }}</p>{% endif %}
+                        {% if title %}<h2>{{ title|e }}</h2>{% endif %}
+                        {% if text %}<p>{{ text|e }}</p>{% endif %}
+                        {% if url %}<a class="eyewear-button" href="{{ url|e }}" rel="noopener noreferrer">{{ settings.eyewear_editorial_cta_label|default('')|trim|default('Conheça a campanha')|e }}</a>{% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+    {% endif %}
+{% endif %}

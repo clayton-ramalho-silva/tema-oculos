@@ -1,3 +1,4 @@
+{% import 'elements/snippets/navigation-urls.html' as urls %}
 <footer class="eyewear-footer">
     {% element 'snippets/newsletter' %}
 
@@ -7,8 +8,24 @@
 
     <div class="eyewear-container eyewear-footer-inner">
         <div class="eyewear-footer-grid">
-            <div>
-                <a class="eyewear-footer-brand" href="{{ links.home|e }}">{{ store.name|e }}</a>
+            <div class="eyewear-footer-identity">
+                {% set footerLogo = settings.eyewear_footer_logo|default('')|trim %}
+                <a class="eyewear-footer-brand" href="{{ links.home|e }}">
+                    {% if footerLogo matches '~^/?img/(?:[a-z0-9_-]+/)*[a-z0-9_-]+[.](?:png|jpe?g)$~i' %}
+                        <img class="eyewear-logo" src="{{ asset(footerLogo)|e }}" alt="{{ store.name|e }}" loading="lazy" decoding="async">
+                    {% else %}
+                        {{ store.name|e }}
+                    {% endif %}
+                </a>
+                {% set aboutSummary = settings.eyewear_about_summary|default('')|trim %}
+                {% set aboutLabel = settings.eyewear_about_label|default('')|trim %}
+                {% set configuredAboutUrl = urls.destination(settings.eyewear_about_url|default(''), false)|trim %}
+                {% set aboutUrl = configuredAboutUrl|default(links.company|default('')) %}
+                {% if aboutSummary %}<p class="eyewear-footer-about">{{ aboutSummary|e }}</p>{% endif %}
+                {% if (aboutSummary or aboutLabel or configuredAboutUrl) and aboutUrl %}
+                    <a class="eyewear-footer-link" href="{{ aboutUrl|e }}"{% if configuredAboutUrl %} rel="noopener noreferrer"{% endif %}>{{ aboutLabel|default('Conheça a loja')|e }}</a>
+                {% endif %}
+                {% element 'snippets/footer-social' %}
             </div>
 
             <div>
@@ -29,6 +46,7 @@
                 <ul>
                     <li><a href="{{ links.contact|e }}">Atendimento</a></li>
                     <li><a href="{{ links.orders|e }}">Meus pedidos</a></li>
+                    {% element 'snippets/tracking-links' %}
                     <li><a href="{{ links.orders_return|e }}">Trocas e devoluções</a></li>
                     <li><a href="{{ links.info_buy|e }}">Como comprar</a></li>
                 </ul>
@@ -59,7 +77,9 @@
 
         <div class="eyewear-footer-bottom">
             <span>© {{ store.name|e }}</span>
-            <a href="#topo">Voltar ao topo ↑</a>
+            {% if settings.eyewear_floating_back_to_top|default('footer') not in ['floating', 'off'] %}
+                <a href="#topo">Voltar ao topo ↑</a>
+            {% endif %}
             {% element 'snippets/credits' %}
         </div>
     </div>

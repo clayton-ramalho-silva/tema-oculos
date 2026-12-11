@@ -1,0 +1,22 @@
+{% set start = product.start_promotion|default('')|trim %}
+{% set end = product.end_promotion|default('')|trim %}
+{% set datePattern = '/^[2-9][0-9]{3}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])$/' %}
+{% set today = 'now'|date('Y-m-d', 'America/Sao_Paulo') %}
+{% if (showSavings or showDeadline) and product.show_price|default(false)
+    and product.available|default(false) and not product.upon_request|default(false)
+    and (product.stock|default(0) > 0 or settings.without_stock_sale|default(false))
+    and not product.has_variation|default(false) and not product.variants|default([])
+    and not product.has_other_prices|default(false) and not product.is_kit|default(false)
+    and product.price_offer|default(0) > 0 and product.price|default(0) > product.price_offer
+    and end matches datePattern and end >= today and end|date('Y-m-d', false) == end
+    and (start in ['', '0000-00-00'] or (start matches datePattern and start <= today and start <= end and start|date('Y-m-d', false) == start)) %}
+    {% set endTimestamp = (end ~ ' 23:59:59 America/Sao_Paulo')|date('U') + 1 %}
+    <div class="eyewear-promotion-timing" data-promotion-until="{{ endTimestamp|e }}">
+        {% if showSavings %}
+            <p>Economize {{ settings.currency|default('R$')|e }} {{ (product.price - product.price_offer)|currency }}</p>
+        {% endif %}
+        {% if showDeadline %}
+            <p><span data-promotion-label>Oferta até</span> <time datetime="{{ end|e }}" data-promotion-clock>{{ end|date('d/m/Y', false) }}</time></p>
+        {% endif %}
+    </div>
+{% endif %}

@@ -1,0 +1,26 @@
+{% import 'elements/snippets/navigation-urls.html' as urls %}
+{% set networks = {
+    'instagram': ['Instagram', 'instagram[.]com'],
+    'facebook': ['Facebook', 'facebook[.]com|fb[.]com'],
+    'tiktok': ['TikTok', 'tiktok[.]com'],
+    'x': ['X', 'x[.]com|twitter[.]com'],
+    'pinterest': ['Pinterest', 'pinterest[.]com(?:[.]br)?'],
+    'linkedin': ['LinkedIn', 'linkedin[.]com'],
+    'youtube': ['YouTube', 'youtube[.]com']
+} %}
+{% set profiles = [] %}
+{% for network, details in networks %}
+    {% set url = urls.profile(settings['eyewear_social_' ~ network ~ '_url']|default(''), details[1])|trim %}
+    {% if url %}
+        {% set profiles = profiles|merge([{'label': details[0], 'url': url}]) %}
+    {% endif %}
+{% endfor %}
+{% if profiles %}
+    <nav class="eyewear-footer-social" aria-label="Redes sociais da loja">
+        <ul>
+            {% for profile in profiles %}
+                <li><a href="{{ profile.url|e }}" rel="noopener noreferrer">{{ profile.label|e }}</a></li>
+            {% endfor %}
+        </ul>
+    </nav>
+{% endif %}

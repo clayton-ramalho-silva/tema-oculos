@@ -1,3 +1,5 @@
+{% import 'elements/snippets/catalog-options.html' as catalog %}
+{% set quoteProduct = catalog.quote_product(settings, product.id|default(''))|trim %}
 {% set photos = [] %}
 {% for image in product.images|default([]) %}
     {% set source = image.full|default(image.large|default('')) %}
@@ -14,7 +16,7 @@
 {% endif %}
 
 {% set price = product.price_offer|default(0) > 0 ? product.price_offer : product.price|default(0) %}
-{% if product.show_price|default(false) and settings.currency|default('') == 'R$' and price > 0
+{% if not quoteProduct and product.show_price|default(false) and settings.currency|default('') == 'R$' and price > 0
     and product.available|default(false) and not product.upon_request|default(false)
     and not product.has_variation|default(false) and not product.variants|default([])
     and not product.has_other_prices|default(false) and not product.is_kit|default(false) %}

@@ -7,6 +7,7 @@
     const drawer = header.querySelector('#menu-mobile');
     const drawerNav = drawer.querySelector('#category-nav-drawer');
     const toggle = header.querySelector('#menu-toggle');
+    const contact = header.querySelector('.eyewear-contact-details');
     const desktop = window.matchMedia('(min-width: 56rem)');
     const categories = nav.querySelectorAll('.eyewear-category-list > li > details');
 
@@ -18,7 +19,7 @@
                 if (other !== category) other.open = false;
             }
 
-            const dropdown = category.querySelector('.eyewear-category-dropdown');
+            const dropdown = category.querySelector(':scope > .eyewear-category-dropdown');
             category.classList.remove('eyewear-dropdown-end');
             if (dropdown.getBoundingClientRect().right > document.documentElement.clientWidth - 12) {
                 category.classList.add('eyewear-dropdown-end');
@@ -27,8 +28,16 @@
     }
 
     document.addEventListener('click', (event) => {
+        if (contact?.open && !contact.contains(event.target)) contact.open = false;
         if (!desktop.matches || nav.contains(event.target)) return;
         for (const category of categories) category.open = false;
+    });
+
+    contact?.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || !contact.open) return;
+        contact.open = false;
+        contact.querySelector('summary').focus();
+        event.preventDefault();
     });
 
     nav.addEventListener('keydown', (event) => {

@@ -1,0 +1,46 @@
+{% if settings.eyewear_brands_enabled|default('off') == 'on' and links.search_by_brand|default('') %}
+    {% set selection = settings.eyewear_brand_ids|default('')|trim %}
+    {% set allBrands = selection ? Brands({'no_paging': 1}) : Brands() %}
+    {% set chosen = [] %}
+    {% if selection %}
+        {% set brandIndex = {} %}
+        {% for brand in allBrands %}
+            {% set brandIndex = brandIndex|merge({('id-' ~ brand.id): brand}) %}
+        {% endfor %}
+        {% set seen = [] %}
+        {% for rawId in selection|split(',')|slice(0, 15) %}
+            {% set id = rawId|trim %}
+            {% set brand = brandIndex['id-' ~ id]|default(null) %}
+            {% if brand and id not in seen %}
+                {% set chosen = chosen|merge([brand]) %}
+                {% set seen = seen|merge([id]) %}
+            {% endif %}
+        {% endfor %}
+    {% else %}
+        {% set chosen = allBrands|slice(0, 15) %}
+    {% endif %}
+    {% if chosen %}
+        {% set logoById = {} %}
+        {% for slot in 1..15 %}
+            {% set id = settings['eyewear_brand_logo_' ~ slot ~ '_id']|default('')|trim %}
+            {% set logo = settings['eyewear_brand_logo_' ~ slot ~ '_file']|default('')|trim %}
+            {% if id matches '/^[0-9]+$/' and logo matches '~^/?img/(?:[a-z0-9_-]+/)*[a-z0-9_-]+[.](?:png|jpe?g)$~i' %}
+                {% set logoById = logoById|merge({('id-' ~ id): logo}) %}
+            {% endif %}
+        {% endfor %}
+        <section class="eyewear-container eyewear-home-section" aria-labelledby="home-brands-title">
+            <div class="eyewear-home-heading"><h2 id="home-brands-title">Marcas da loja</h2></div>
+            <ul class="eyewear-home-brands{% if settings.eyewear_brands_alignment|default('start') == 'center' %} eyewear-home-brands--center{% endif %}">
+                {% for brand in chosen %}
+                    {% set logo = logoById['id-' ~ brand.id]|default('') %}
+                    <li>
+                        <a href="{{ (links.search_by_brand ~ brand.name|url_encode)|e }}">
+                            {% if logo %}<img src="{{ asset(logo)|e }}" alt="" loading="lazy" decoding="async">{% endif %}
+                            {{ brand.name|e }}
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+{% endif %}

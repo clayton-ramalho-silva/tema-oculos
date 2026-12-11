@@ -2,6 +2,35 @@
     const page = document.querySelector('[data-product-page]');
     if (!page) return;
 
+    const buyControls = page.querySelector('[data-buy-product="box"]');
+    const buyIcon = buyControls?.querySelector('[data-pdp-cta-icon]');
+    const buyLabel = buyControls?.dataset.pdpCtaLabel;
+    if (buyControls && (buyIcon || buyLabel)) {
+        const enhanced = new WeakSet();
+        function styleBuyControl() {
+            const button = buyControls.querySelector('button[type="submit"], input[type="submit"], #button-buy');
+            if (!button || enhanced.has(button)) return;
+            enhanced.add(button);
+
+            if (button instanceof HTMLInputElement) {
+                if (buyLabel && button.type === 'submit' && !button.name) button.value = buyLabel;
+                return;
+            }
+            if (!button.matches('button, a')) return;
+            const label = [...button.childNodes].find((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+            if (buyLabel && label) {
+                label.textContent = buyLabel;
+                if (button.hasAttribute('aria-label')) button.setAttribute('aria-label', buyLabel);
+            }
+            if (buyIcon) {
+                button.prepend(buyIcon.content.cloneNode(true));
+                button.classList.add('eyewear-pdp-buy-icon');
+            }
+        }
+        new MutationObserver(styleBuyControl).observe(buyControls, { childList: true, subtree: true });
+        styleBuyControl();
+    }
+
     const gallery = page.querySelector('[data-product-gallery]');
     const media = gallery.querySelector('[data-product-media]');
     const thumbs = gallery.querySelector('[data-product-thumbs]');

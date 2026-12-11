@@ -1,3 +1,5 @@
+{% set carouselAuto = settings.eyewear_hero_motion|default('manual') == 'auto' %}
+{% set pauseOnHover = settings.eyewear_hero_pause_on_hover|default('on') != 'off' %}
 {% set desktopBanner = banners.home|default({}) %}
 {% set mobileBanner = banners.mobile|default({}) %}
 {% set desktopSlides = desktopBanner.slides|default([]) %}
@@ -40,17 +42,17 @@
     <div class="eyewear-hero">
         <h1 class="eyewear-visually-hidden">{{ store.name|e }}</h1>
         {% if desktopImages and mobileImages %}
-            {% element 'snippets/home-carousel' {'slides': desktopImages, 'variant': 'desktop', 'media': '(min-width: 56rem)'} %}
-            {% element 'snippets/home-carousel' {'slides': mobileImages, 'variant': 'mobile', 'media': 'not all and (min-width: 56rem)'} %}
+            {% element 'snippets/home-carousel' {'slides': desktopImages, 'variant': 'desktop', 'media': '(min-width: 56rem)', 'interval': desktopBanner.interval|default(6)} %}
+            {% element 'snippets/home-carousel' {'slides': mobileImages, 'variant': 'mobile', 'media': 'not all and (min-width: 56rem)', 'interval': mobileBanner.interval|default(6)} %}
         {% else %}
-            {% element 'snippets/home-carousel' {'slides': desktopImages|default(mobileImages), 'variant': 'all', 'media': ''} %}
+            {% element 'snippets/home-carousel' {'slides': desktopImages|default(mobileImages), 'variant': 'all', 'media': '', 'interval': desktopImages ? desktopBanner.interval|default(6) : mobileBanner.interval|default(6)} %}
         {% endif %}
     </div>
 {% else %}
     <section class="eyewear-hero eyewear-hero-fallback" aria-labelledby="home-title">
         <div class="eyewear-container">
             <h1 id="home-title">{{ store.name|e }}</h1>
-            {% if categories|default([]) %}
+            {% if showCategoryCta|default(false) %}
                 <a class="eyewear-button" href="#home-categories-title">Explorar categorias</a>
             {% endif %}
         </div>

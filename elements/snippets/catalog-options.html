@@ -1,0 +1,20 @@
+{% macro quote_scope(settings) -%}
+    {%- if settings.eyewear_catalog_cta_mode|default('purchase') == 'quote' -%}
+        {%- set selection = settings.eyewear_catalog_quote_products|default('')|trim -%}
+        {%- if not selection -%}all
+        {%- else -%}
+            {%- set ids = [] -%}
+            {%- for rawId in selection|split(',')|slice(0, 100) -%}
+                {%- set id = rawId|trim -%}
+                {%- if id matches '/^[1-9][0-9]{0,11}$/' and id not in ids -%}{%- set ids = ids|merge([id]) -%}{%- endif -%}
+            {%- endfor -%}
+            {{- ids|join(',') -}}
+        {%- endif -%}
+    {%- endif -%}
+{%- endmacro %}
+
+{% macro quote_product(settings, id) -%}
+    {%- import _self as catalog -%}
+    {%- set scope = catalog.quote_scope(settings)|trim -%}
+    {%- if scope and (scope == 'all' or (id ~ '') in scope|split(',')) -%}quote{%- endif -%}
+{%- endmacro %}

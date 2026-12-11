@@ -1,5 +1,34 @@
-<div class="eyewear-home">
-{% element 'snippets/home-hero' %}
+{% import 'elements/snippets/navigation-urls.html' as urls %}
+{% set optimizeMobile = settings.eyewear_performance_mobile|default('off') == 'on' %}
+{% set optimizeDesktop = settings.eyewear_performance_desktop|default('off') == 'on' %}
+<div class="eyewear-home"{% if optimizeMobile %} data-optimize-mobile{% endif %}{% if optimizeDesktop %} data-optimize-desktop{% endif %}>
+{% set homeCategories = categories|default([])|slice(0, 4) %}
+{% set categorySelection = settings.eyewear_category_ids|default('')|trim %}
+{% if categorySelection %}
+    {% set categoryIndex = {} %}
+    {% for category in Categories() %}
+        {% set categoryIndex = categoryIndex|merge({('id-' ~ category.id): category}) %}
+        {% for child in category.children|default([]) %}
+            {% set categoryIndex = categoryIndex|merge({('id-' ~ child.id): child}) %}
+            {% for leaf in child.children|default([]) %}
+                {% set categoryIndex = categoryIndex|merge({('id-' ~ leaf.id): leaf}) %}
+            {% endfor %}
+        {% endfor %}
+    {% endfor %}
+    {% set homeCategories = [] %}
+    {% set seenCategoryIds = [] %}
+    {% for rawId in categorySelection|split(',')|slice(0, 15) %}
+        {% set id = rawId|trim %}
+        {% set category = categoryIndex['id-' ~ id]|default(null) %}
+        {% if category and category.link|default('') and id not in seenCategoryIds %}
+            {% set homeCategories = homeCategories|merge([category]) %}
+            {% set seenCategoryIds = seenCategoryIds|merge([id]) %}
+        {% endif %}
+    {% endfor %}
+{% endif %}
+{% set categoryMode = settings.eyewear_category_display|default('grid') %}
+{% element 'snippets/home-hero' {'showCategoryCta': homeCategories and categoryMode != 'off'} %}
+{% element 'snippets/home-operation-notice' %}
 
 {% set homeBenefits = [
     {'title': 'Entrega', 'description': 'Consulte os prazos', 'url': links.send|default(''), 'icon': 'delivery'},
@@ -7,16 +36,41 @@
     {'title': 'Trocas e devoluções', 'description': 'Consulte as condições', 'url': links.orders_return|default(''), 'icon': 'returns'},
     {'title': 'Atendimento', 'description': 'Fale com a loja', 'url': links.contact|default(''), 'icon': 'help'}
 ] %}
+{% set benefitsMode = settings.eyewear_benefits_mode|default('native') %}
 {% set availableBenefits = [] %}
-{% for benefit in homeBenefits %}
-    {% if benefit.url %}{% set availableBenefits = availableBenefits|merge([benefit]) %}{% endif %}
-{% endfor %}
+{% if benefitsMode not in ['banner', 'off'] %}
+    {% for item in homeBenefits %}
+        {% set benefit = item %}
+        {% if benefitsMode == 'custom' %}
+            {% set prefix = 'eyewear_benefit_' ~ loop.index ~ '_' %}
+            {% set destination = urls.destination(settings[prefix ~ 'url']|default(''), false)|trim %}
+            {% set icon = settings[prefix ~ 'icon']|default('') %}
+            {% set benefit = {
+                'title': settings[prefix ~ 'title']|default('')|trim,
+                'description': settings[prefix ~ 'text']|default('')|trim,
+                'url': destination,
+                'icon': icon in ['delivery', 'payment', 'returns', 'help'] ? icon : item.icon
+            } %}
+        {% endif %}
+        {% if benefit.title and (benefitsMode == 'custom' or benefit.url) %}
+            {% set availableBenefits = availableBenefits|merge([benefit]) %}
+        {% endif %}
+    {% endfor %}
+{% endif %}
+{% if benefitsMode == 'banner' %}
+    {% set benefitBanner %}{% element 'snippets/home-responsive-banner' {'desktopPosition': 'extra3', 'mobilePosition': 'extra4', 'fallbackLabel': 'Informações para sua compra'} %}{% endset %}
+    {% if benefitBanner|trim %}
+        <section class="eyewear-container eyewear-home-section" aria-label="Informações para sua compra">
+            <div class="eyewear-home-campaign">{{ benefitBanner }}</div>
+        </section>
+    {% endif %}
+{% endif %}
 {% if availableBenefits %}
     <section class="eyewear-container eyewear-home-section" aria-label="Informações para sua compra">
         <ul class="eyewear-home-benefits">
             {% for benefit in availableBenefits %}
                 <li>
-                    <a href="{{ benefit.url|e }}">
+                    {% if benefit.url %}<a href="{{ benefit.url|e }}" rel="noopener noreferrer">{% else %}<div class="eyewear-home-benefit">{% endif %}
                         <span class="eyewear-home-benefit-icon">
                             <svg aria-hidden="true" viewBox="0 0 24 24">
                                 {% if benefit.icon == 'delivery' %}
@@ -30,22 +84,22 @@
                                 {% endif %}
                             </svg>
                         </span>
-                        <span><strong>{{ benefit.title }}</strong><small>{{ benefit.description }}</small></span>
-                    </a>
+                        <span><strong>{{ benefit.title|e }}</strong>{% if benefit.description %}<small>{{ benefit.description|e }}</small>{% endif %}</span>
+                    {% if benefit.url %}</a>{% else %}</div>{% endif %}
                 </li>
             {% endfor %}
         </ul>
     </section>
 {% endif %}
 
-{% set homeCategories = categories|default([])|slice(0, 4) %}
-{% if homeCategories %}
+{% if homeCategories and categoryMode != 'off' %}
     <section class="eyewear-container eyewear-home-section" aria-labelledby="home-categories-title">
         <div class="eyewear-home-heading">
             <h2 id="home-categories-title">Compre por categoria</h2>
             {% if links.map|default('') %}<a href="{{ links.map|e }}">Ver todas as categorias</a>{% endif %}
         </div>
-        <ul class="eyewear-home-categories">
+        <ul class="eyewear-home-categories{% if categoryMode == 'carousel' %} eyewear-home-categories--carousel{% endif %}{% if settings.eyewear_category_shape|default('card') == 'round' %} eyewear-home-categories--round{% endif %}{% if settings.eyewear_category_alignment|default('start') == 'center' %} eyewear-home-categories--center{% endif %}"
+            {% if categoryMode == 'carousel' %}tabindex="0" aria-labelledby="home-categories-title"{% endif %}>
             {% for category in homeCategories %}
                 {% set imageUrl = category.images[0]|default('') %}
                 <li>
@@ -65,126 +119,114 @@
     </section>
 {% endif %}
 
-{% set launches = Products({'filter': 'new', 'limit': 8, 'order': {'id': 'desc'}}) %}
-{% if launches %}
-    {% set productCollections = {} %}
-    {% for department in homeCategories %}
-        {% set collection = {'id': department.id, 'name': department.name} %}
-        {% set departmentKeys = {('category-' ~ department.id): collection} %}
-        {% for subcategory in department.children|default([]) %}
-            {% set departmentKeys = departmentKeys|merge({('category-' ~ subcategory.id): collection}) %}
-            {% for leaf in subcategory.children|default([]) %}
-                {% set departmentKeys = departmentKeys|merge({('category-' ~ leaf.id): collection}) %}
-            {% endfor %}
+{% element 'snippets/home-brands' %}
+{% set productCollections = {} %}
+{% for department in homeCategories %}
+    {% set collection = {'id': department.id, 'name': department.name} %}
+    {% set productCollections = productCollections|merge({('category-' ~ department.id): collection}) %}
+    {% for child in department.children|default([]) %}
+        {% set productCollections = productCollections|merge({('category-' ~ child.id): collection}) %}
+        {% for leaf in child.children|default([]) %}
+            {% set productCollections = productCollections|merge({('category-' ~ leaf.id): collection}) %}
         {% endfor %}
-        {% set productCollections = productCollections|merge(departmentKeys) %}
     {% endfor %}
-    {% set collectionChoices = {} %}
-    {% for product in launches %}
-        {% set collection = productCollections['category-' ~ product.category_id|default('')]|default(null) %}
-        {% if collection %}
-            {% set collectionChoices = collectionChoices|merge({('category-' ~ collection.id): collection}) %}
-        {% endif %}
-    {% endfor %}
+{% endfor %}
 
-    <section class="eyewear-container eyewear-home-section" aria-labelledby="home-launches-title" data-collection-showcase>
-        <div class="eyewear-home-heading">
-            <h2 id="home-launches-title">Lançamentos</h2>
-            {% if links.search_new|default('') %}<a href="{{ links.search_new|e }}">Ver todos os lançamentos</a>{% endif %}
-        </div>
-        {% if collectionChoices and launches|length > 1 %}
-            <div class="eyewear-home-collections" role="group" aria-label="Selecionar coleção" data-collection-buttons hidden>
-                <button type="button" aria-pressed="true" data-collection="">Todas</button>
-                {% for collection in collectionChoices %}
-                    <button type="button" aria-pressed="false" data-collection="{{ collection.id|e }}">{{ collection.name|e }}</button>
-                {% endfor %}
-            </div>
-            <p class="eyewear-visually-hidden" role="status" data-collection-status></p>
-        {% endif %}
-        <ul class="eyewear-home-products" aria-label="Óculos em lançamento">
-            {% for product in launches %}
-                {% set collection = productCollections['category-' ~ product.category_id|default('')]|default(null) %}
-                <li{% if collection %} data-product-collection="{{ collection.id|e }}"{% endif %}>
-                    {% element 'snippets/product-card' {'product': product} %}
-                </li>
-            {% endfor %}
-        </ul>
-    </section>
-{% endif %}
-
-{% set campaignBanners = {
-    'collabs': {'data': banners.extra1|default({}), 'html': banner.extra1|default('')},
-    'otica': {'data': banners.extra2|default({}), 'html': banner.extra2|default('')}
+{% set showcaseDefaults = [
+    {'key': 'launches', 'source': 'new', 'title': 'Lançamentos', 'limit': 8, 'desktop': 'extra5', 'mobile': 'extra6'},
+    {'key': 'models', 'source': 'featured', 'title': 'Escolha seu modelo', 'limit': 4, 'desktop': 'extra7', 'mobile': 'extra8'},
+    {'key': 'more', 'source': 'off', 'title': 'Mais produtos', 'limit': 4, 'desktop': 'extra9', 'mobile': 'extra10'}
+] %}
+{% set showcaseLinks = {
+    'new': [links.search_new|default(''), 'Ver todos os lançamentos'],
+    'featured': [links.search_featured|default(''), 'Ver destaques'],
+    'promotion': [links.search_offer|default(''), 'Ver ofertas']
 } %}
-{% set activeCampaigns = {} %}
-{% for position, campaign in campaignBanners %}
-    {% if campaign.data.src|default('') or campaign.html %}
-        {% set activeCampaigns = activeCampaigns|merge({(position): campaign}) %}
-    {% endif %}
-{% endfor %}
-{% if activeCampaigns and settings.eyewear_home_campaigns|default('on') != 'off' %}
-    <section class="eyewear-container eyewear-home-section" aria-label="Campanhas da loja">
-        <div class="eyewear-home-campaigns{% if activeCampaigns|length == 2 %} eyewear-home-campaigns--pair{% endif %}">
-            {% for position, campaign in activeCampaigns %}
-                <div class="eyewear-home-campaign" id="home-campaign-{{ position }}">
-                    {% if campaign.data.src|default('') and (not campaign.data.slides|default([]) or not campaign.html) %}
-                        {% set url = campaign.data.tracked_link|default(campaign.data.link|default('')) %}
-                        {% set label = campaign.data.alt|default('')|trim %}
-                        {% if url %}<a href="{{ url|e }}" rel="noopener noreferrer"{% if campaign.data.target|default('') == '_blank' %} target="_blank"{% endif %}>{% endif %}
-                        <img src="{{ campaign.data.src|e }}" alt="{{ label|default(url ? 'Ver campanha' : '')|e }}"
-                             {% if campaign.data.width|default(0) > 0 and campaign.data.height|default(0) > 0 %}
-                                 width="{{ campaign.data.width|e }}" height="{{ campaign.data.height|e }}"
-                             {% endif %}
-                             loading="lazy" decoding="async">
-                        {% if url %}</a>{% endif %}
-                    {% else %}
-                        {{ campaign.html }}
-                    {% endif %}
-                </div>
-            {% endfor %}
-        </div>
-    </section>
-{% endif %}
-
 {% set displayedIds = [] %}
-{% for product in launches %}
-    {% set displayedIds = displayedIds|merge([product.id]) %}
-{% endfor %}
-{% set models = [] %}
-{% for product in Products({'filter': 'featured', 'limit': 8}) %}
-    {% if product.id not in displayedIds and models|length < 4 %}
-        {% set models = models|merge([product]) %}
+{% set displayOrder = settings.eyewear_showcase_order|default('native') %}
+{% set supportedOrder = {
+    'recent': {'id': 'desc'}, 'name_asc': {'name': 'asc'}, 'name_desc': {'name': 'desc'},
+    'price_asc': {'price': 'asc'}, 'price_desc': {'price': 'desc'}
+} %}
+{% for block in showcaseDefaults %}
+    {% set prefix = 'eyewear_showcase_' ~ loop.index ~ '_' %}
+    {% set source = settings[prefix ~ 'source']|default(block.source) %}
+    {% if source not in ['off', 'new', 'featured', 'available', 'promotion', 'free_shipping'] %}{% set source = block.source %}{% endif %}
+    {% if source != 'off' %}
+        {% set limit = settings[prefix ~ 'limit']|default('') %}
+        {% set limit = limit in ['4', '8', '12'] ? limit + 0 : block.limit %}
+        {% set queryLimit = limit + displayedIds|length %}
+        {% set arguments = {'filter': source, 'limit': queryLimit} %}
+        {% set preferredOrder = supportedOrder[displayOrder]|default(source == 'new' ? {'id': 'desc'} : {}) %}
+        {% if preferredOrder %}{% set arguments = arguments|merge({'order': preferredOrder}) %}{% endif %}
+        {% set pool = Products(arguments) %}
+        {% set selected = [] %}
+        {% for product in pool %}
+            {% if product.id not in displayedIds and selected|length < limit %}
+                {% set selected = selected|merge([product]) %}
+                {% set displayedIds = displayedIds|merge([product.id]) %}
+            {% endif %}
+        {% endfor %}
+        {% set usedFallback = not selected and block.key == 'models' and source == 'featured' %}
+        {% if usedFallback %}
+            {% for product in products|default([]) %}
+                {% if product.id not in displayedIds and selected|length < limit %}
+                    {% set selected = selected|merge([product]) %}
+                    {% set displayedIds = displayedIds|merge([product.id]) %}
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+        {% set destination = usedFallback ? [] : showcaseLinks[source]|default([]) %}
+        {% element 'snippets/home-showcase' {
+            'showcaseKey': block.key,
+            'showcaseTitle': settings[prefix ~ 'title']|default('')|trim|default(block.title),
+            'showcaseProducts': selected,
+            'showcaseLink': destination[0]|default(''),
+            'showcaseLinkLabel': destination[1]|default(''),
+            'productCollections': block.key == 'launches' and source == 'new' ? productCollections : {},
+            'showMedia': settings[prefix ~ 'media']|default('off') == 'on',
+            'desktopPosition': block.desktop,
+            'mobilePosition': block.mobile
+        } %}
+    {% endif %}
+    {% if loop.first and settings.eyewear_home_campaigns|default('on') != 'off' %}
+        {% set collabs %}{% element 'snippets/home-banner-slot' {'position': 'extra1', 'fallbackLabel': 'Ver campanha'} %}{% endset %}
+        {% set otica %}{% element 'snippets/home-banner-slot' {'position': 'extra2', 'fallbackLabel': 'Ver campanha'} %}{% endset %}
+        {% if collabs|trim or otica|trim %}
+            <section class="eyewear-container eyewear-home-section" aria-label="Campanhas da loja">
+                <div class="eyewear-home-campaigns{% if collabs|trim and otica|trim %} eyewear-home-campaigns--pair{% endif %}">
+                    {% if collabs|trim %}<div class="eyewear-home-campaign" id="home-campaign-collabs">{{ collabs }}</div>{% endif %}
+                    {% if otica|trim %}<div class="eyewear-home-campaign" id="home-campaign-otica">{{ otica }}</div>{% endif %}
+                </div>
+            </section>
+        {% endif %}
     {% endif %}
 {% endfor %}
-{% if not models %}
-    {% for product in products|default([]) %}
-        {% if product.id not in displayedIds and models|length < 4 %}
-            {% set models = models|merge([product]) %}
-        {% endif %}
-    {% endfor %}
-{% endif %}
-{% if models %}
-    <section class="eyewear-container eyewear-home-section" aria-labelledby="home-models-title">
-        <div class="eyewear-home-heading">
-            <h2 id="home-models-title">Escolha seu modelo</h2>
-            {% if links.search_featured|default('') and models[0].featured|default(false) %}
-                <a href="{{ links.search_featured|e }}">Ver destaques</a>
-            {% endif %}
-        </div>
-        <ul class="eyewear-home-products" aria-label="Modelos selecionados">
-            {% for product in models %}
-                <li>{% element 'snippets/product-card' {'product': product} %}</li>
-            {% endfor %}
-        </ul>
-    </section>
-{% endif %}
 
-{% set homeReviews %}{% element 'CustomerReview.reviews' %}{% endset %}
-{% set homeNews %}{% element 'News.news' %}{% endset %}
+{% element 'snippets/home-editorial' %}
+{% element 'snippets/home-video' %}
+{% element 'snippets/home-instagram' %}
+
+{% set homeReviews %}{% if settings.eyewear_home_reviews_mode|default('on') != 'off' %}{% element 'CustomerReview.reviews' %}{% endif %}{% endset %}
+{% set homeNews %}{% if settings.eyewear_home_news_mode|default('on') != 'off' %}{% element 'News.news' %}{% endif %}{% endset %}
 {% if homeReviews|trim or homeNews|trim or pages.custom|default([]) %}
     <section class="eyewear-container eyewear-home-section eyewear-home-extra" aria-label="Sobre a loja">
-        {% if homeReviews|trim %}<div class="eyewear-home-native">{{ homeReviews }}</div>{% endif %}
-        {% if homeNews|trim %}<div class="eyewear-home-native">{{ homeNews }}</div>{% endif %}
+        {% if homeReviews|trim %}
+            {% set reviewsColor = settings.eyewear_color_reviews_text|default('')|trim %}
+            <div class="eyewear-home-native eyewear-home-reviews{% if reviewsColor matches '/^#[0-9a-fA-F]{6}$/' %} eyewear-home-reviews-custom-text{% endif %}">
+                {% if settings.eyewear_home_reviews_title|default('')|trim %}<div class="eyewear-home-heading"><h2>{{ settings.eyewear_home_reviews_title|trim|e }}</h2></div>{% endif %}
+                {{ homeReviews }}
+            </div>
+        {% endif %}
+        {% if homeNews|trim %}
+            <div class="eyewear-home-native">
+                {% if settings.eyewear_home_news_title|default('')|trim %}<div class="eyewear-home-heading"><h2>{{ settings.eyewear_home_news_title|trim|e }}</h2></div>{% endif %}
+                {% if settings.eyewear_home_news_media|default('off') == 'on' %}
+                    {% element 'snippets/home-banner-slot' {'position': 'extra12', 'fallbackLabel': 'Notícias da loja'} %}
+                {% endif %}
+                {{ homeNews }}
+            </div>
+        {% endif %}
         {% if pages.custom|default([]) %}
             <div>
                 <div class="eyewear-home-heading"><h2>Conheça a loja</h2></div>

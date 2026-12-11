@@ -245,3 +245,21 @@
 @media (min-width: 70rem) {
     .eyewear-listing-products { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--eye-gap-lg); }
 }
+
+.eyewear-listing-layout--filterable.eyewear-listing-layout--filters-above {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas: "toolbar" "filters" "results";
+}
+.eyewear-listing-layout--filters-above .eyewear-listing-filter-toggle:not([hidden]) { display: inline-flex; }
+.eyewear-listing-products--rows { grid-template-columns: minmax(0, 1fr); }
+.eyewear-listing-products--rows .eyewear-product-card {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: 1fr;
+    align-items: start;
+}
+.eyewear-listing-products--rows .eyewear-product-card .eyewear-product-media {
+    inline-size: 100%;
+    max-block-size: 16rem;
+}
+.eyewear-listing-products--rows .eyewear-product-info { padding: var(--eye-gap-sm); }

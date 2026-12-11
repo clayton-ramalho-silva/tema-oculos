@@ -136,13 +136,13 @@
     text-align: start;
 }
 
-.eyewear-pdp-price :is(#preco, #preco #valor, .PrecoPrincipal, .precoAvista) { color: var(--eye-primary); }
+.eyewear-pdp-price :is(#preco, #preco #valor, .PrecoPrincipal, .precoAvista) { color: var(--eye-custom-product-price, var(--eye-primary)); }
 .eyewear-pdp-price :is(#valor, .PrecoPrincipal) {
     font-family: var(--eye-display);
     font-size: clamp(1.375rem, 3vw, 1.875rem);
     font-weight: 900;
 }
-.eyewear-pdp-price :is(s, del) { color: var(--eye-muted); }
+.eyewear-pdp-price :is(s, del) { color: var(--eye-custom-product-old-price, var(--eye-muted)); }
 .eyewear-pdp-price .eyewear-product-pix { display: block; margin-block-start: var(--eye-gap-xs); }
 .eyewear-pdp-stock, .eyewear-pdp-availability, .eyewear-pdp-message { color: var(--eye-muted); margin: 0; overflow-wrap: anywhere; }
 .eyewear-pdp-stock { color: var(--eye-pix); font-weight: 700; }
@@ -179,13 +179,16 @@
     padding: var(--eye-gap-sm) var(--eye-gap-lg);
     border: 0;
     border-radius: var(--eye-pill);
-    background: var(--eye-primary);
-    color: white;
+    background: var(--eye-custom-product-cta-bg, var(--eye-primary));
+    color: var(--eye-custom-product-cta-text, white);
     font: 700 .875rem/1.35 var(--eye-body);
     cursor: pointer;
 }
 
-.eyewear-pdp-buy-controls :is(button[type="submit"], input[type="submit"], #button-buy):hover { background: var(--eye-primary-hover); }
+.eyewear-pdp-buy-controls :is(button[type="submit"], input[type="submit"], #button-buy):hover {
+    background: var(--eye-custom-product-cta-bg, var(--eye-primary-hover));
+    text-decoration: underline;
+}
 .eyewear-pdp-buy-controls :is(button, input):disabled { cursor: default; opacity: .65; }
 .eyewear-pdp-buy-controls input[name="quant"] { inline-size: 4.25rem; text-align: center; }
 .eyewear-pdp-shipping {
@@ -291,3 +294,9 @@
     .eyewear-pdp-gallery.is-enhanced .eyewear-pdp-video { grid-column: 2; }
     .eyewear-pdp-related-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--eye-gap-lg); }
 }
+.eyewear-pdp-info--center { text-align: center; }
+.eyewear-pdp-info--center .eyewear-pdp-badges,
+.eyewear-pdp-info--center .eyewear-pdp-identity { justify-content: center; }
+.eyewear-pdp-info--center .eyewear-pdp-price { text-align: center; }
+.eyewear-pdp-buy-icon { display: inline-flex; align-items: center; justify-content: center; gap: .4em; }
+.eyewear-pdp-share-email { display: inline-block; margin-block-start: var(--eye-gap-md); color: var(--eye-primary); text-decoration: underline; }

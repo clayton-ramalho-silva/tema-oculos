@@ -199,21 +199,24 @@
         object-fit: contain;
     }
 
-    .eyewear-editor .editor-palette-preview {
+    .eyewear-editor .editor-color-settings {
         --preview-surface: #f9f9fa;
         --preview-ink: #1a1c1d;
         --preview-accent: #a20026;
+    }
+
+    .eyewear-editor .editor-palette-preview {
         background: var(--preview-surface);
         color: var(--preview-ink);
     }
 
-    .eyewear-editor :has(#eyewear-color-settings option[value="petroleo"]:checked) > .editor-palette-preview {
+    .eyewear-editor .editor-color-settings:has(#eyewear-color-settings option[value="petroleo"]:checked) {
         --preview-surface: #f5fafb;
         --preview-ink: #13292c;
         --preview-accent: #00545e;
     }
 
-    .eyewear-editor :has(#eyewear-color-settings option[value="ameixa"]:checked) > .editor-palette-preview {
+    .eyewear-editor .editor-color-settings:has(#eyewear-color-settings option[value="ameixa"]:checked) {
         --preview-surface: #fbf7fa;
         --preview-ink: #291c26;
         --preview-accent: #6b2857;
@@ -243,8 +246,54 @@
         text-underline-offset: 3px;
     }
 
+    .eyewear-editor .editor-section {
+        display: grid;
+        gap: 14px;
+        min-width: 0;
+        padding-block-start: 18px;
+        border-block-start: 1px solid var(--editor-line);
+    }
+
+    .eyewear-editor .editor-section h3 { margin: 0; font: 700 17px/1.3 system-ui, sans-serif; }
+    .eyewear-editor .editor-color-groups { display: grid; gap: 8px; }
+
+    .eyewear-editor .editor-color-group {
+        padding: 10px 14px;
+        border: 1px solid var(--editor-line);
+        border-radius: 8px;
+    }
+
+    .eyewear-editor .editor-color-group summary { padding: 4px 0; cursor: pointer; font-weight: 650; }
+    .eyewear-editor .editor-color-group .editor-stack { margin-block-start: 12px; gap: 12px; }
+    .eyewear-editor .editor-color-sample {
+        padding: 12px;
+        border: 1px solid var(--editor-line);
+        border-radius: 8px;
+        background: var(--sample-bg);
+        color: var(--sample-text);
+        font-weight: 650;
+    }
+
+    .eyewear-editor .editor-color-group button {
+        justify-self: start;
+        min-height: 44px;
+        padding: 7px 12px;
+        border: 1px solid var(--editor-line);
+        border-radius: 8px;
+        background: var(--editor-surface);
+        color: var(--editor-accent);
+        cursor: pointer;
+        font: 650 14px/1.3 system-ui, sans-serif;
+    }
+
+    .eyewear-editor .editor-field [aria-invalid="true"] { border-color: var(--editor-accent); }
+
+    @container eyewear-settings (min-width: 520px) {
+        .eyewear-editor .editor-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
     @container eyewear-settings (min-width: 690px) {
-        .eyewear-editor .editor-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .eyewear-editor .editor-tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
         .eyewear-editor .editor-split {
             display: grid;
             grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
@@ -253,6 +302,29 @@
         }
         .eyewear-editor .editor-split-equal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
+    .eyewear-editor .editor-portability { margin-block-start: 24px; overflow-wrap: anywhere; }
+    .eyewear-editor .editor-portability :is(h3, h4) { margin: 0; }
+    .eyewear-editor .editor-portability-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .eyewear-editor .editor-portability button {
+        min-block-size: 44px;
+        padding: 8px 14px;
+        border: 1px solid var(--editor-accent);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--editor-accent);
+        font: inherit;
+        cursor: pointer;
+    }
+    .eyewear-editor .editor-portability button:hover { background: var(--editor-surface); }
+    .eyewear-editor .editor-portability-review {
+        min-width: 0;
+        padding: 16px;
+        border: 1px solid var(--editor-line);
+        border-radius: var(--editor-radius);
+    }
+    .eyewear-editor .editor-portability-review ul { margin: 0; padding-inline-start: 24px; }
+    .eyewear-editor .editor-portability-review li + li { margin-block-start: 8px; }
+
 </style>
 
 <div class="eyewear-editor" id="eyewear-theme-editor">
@@ -263,16 +335,21 @@
     </header>
 
     <div class="editor-tabs" role="tablist" aria-label="Configurações do tema" hidden>
-        <button type="button" role="tab" id="eyewear-tab-brand" aria-controls="eyewear-panel-brand" aria-selected="true">Identidade</button>
+        <button type="button" role="tab" id="eyewear-tab-brand" aria-controls="eyewear-panel-brand" aria-selected="true">Minha loja</button>
         <button type="button" role="tab" id="eyewear-tab-color" aria-controls="eyewear-panel-color" aria-selected="false" tabindex="-1">Cores</button>
         <button type="button" role="tab" id="eyewear-tab-store" aria-controls="eyewear-panel-store" aria-selected="false" tabindex="-1">Vitrine</button>
+        <button type="button" role="tab" id="eyewear-tab-home" aria-controls="eyewear-panel-home" aria-selected="false" tabindex="-1">Página inicial</button>
+        <button type="button" role="tab" id="eyewear-tab-navigation" aria-controls="eyewear-panel-navigation" aria-selected="false" tabindex="-1">Navegação</button>
+        <button type="button" role="tab" id="eyewear-tab-catalog" aria-controls="eyewear-panel-catalog" aria-selected="false" tabindex="-1">Catálogo</button>
+        <button type="button" role="tab" id="eyewear-tab-communication" aria-controls="eyewear-panel-communication" aria-selected="false" tabindex="-1">Comunicação</button>
+        <button type="button" role="tab" id="eyewear-tab-operation" aria-controls="eyewear-panel-operation" aria-selected="false" tabindex="-1">Operação</button>
         <button type="button" role="tab" id="eyewear-tab-help" aria-controls="eyewear-panel-help" aria-selected="false" tabindex="-1">Ajuda</button>
     </div>
 
     <div class="editor-panel" id="eyewear-panel-brand">
         <fieldset class="editor-fields">
             <legend>Identidade visual</legend>
-            <div class="editor-split editor-stack">
+            <div class="editor-split editor-stack" data-logo-control>
                 <div class="editor-field">
                     <label for="eyewear-logo-settings">Logo do cabeçalho</label>
                     <input type="file" id="eyewear-logo-settings" name="logo" accept="image/png,image/jpeg"
@@ -286,10 +363,82 @@
                     </div>
                 </div>
             </div>
+            <div class="editor-section">
+                <h3>Logo do rodapé</h3>
+                <div class="editor-split editor-stack" data-logo-control>
+                    <div class="editor-field">
+                        <label for="eyewear-footer-logo">Arquivo da logo do rodapé</label>
+                        <input type="file" id="eyewear-footer-logo" name="eyewear_footer_logo" accept="image/png,image/jpeg"
+                               aria-describedby="eyewear-footer-logo-help">
+                        <p class="editor-note" id="eyewear-footer-logo-help">Use PNG ou JPEG, de preferência 640 × 160 px para marca horizontal ou 320 × 320 px para marca vertical. Com o campo vazio, o rodapé exibe o nome da loja.</p>
+                    </div>
+                    <div class="editor-preview" data-logo-preview hidden>
+                        <p class="editor-note">Prévia da logo do rodapé</p>
+                        <div class="editor-logo-stage"><span data-logo-placeholder>Selecione uma imagem</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="editor-section">
+                <h3>Ícone da aba do navegador</h3>
+                <p class="editor-note">Em Imagens padrões da Tray, selecione Favicon e envie um arquivo ICO, de preferência com 16 × 16 px.</p>
+                <a class="editor-help-link" href="https://basedeconhecimento.tray.com.br/hc/pt-br/articles/6735687910427-Como-incluir-o-favicon-em-sua-loja" rel="noopener noreferrer" target="_blank">Ver como configurar o favicon</a>
+            </div>
+            <div class="editor-section">
+                <h3>Sobre a empresa</h3>
+                <div class="editor-field">
+                    <label for="eyewear-about-summary">Resumo no rodapé</label>
+                    <input type="text" id="eyewear-about-summary" name="eyewear_about_summary" maxlength="350">
+                </div>
+                <div class="editor-split editor-split-equal editor-stack">
+                    <div class="editor-field">
+                        <label for="eyewear-about-label">Texto do link institucional</label>
+                        <input type="text" id="eyewear-about-label" name="eyewear_about_label" maxlength="70">
+                    </div>
+                    <div class="editor-field">
+                        <label for="eyewear-about-url">Destino do link institucional</label>
+                        <input type="text" id="eyewear-about-url" name="eyewear_about_url" inputmode="url" placeholder="/empresa ou https://" aria-describedby="eyewear-about-help">
+                    </div>
+                </div>
+                <p class="editor-note" id="eyewear-about-help">Informe um caminho da loja começando por / ou um endereço HTTPS. Com o destino vazio, o link usa a página de empresa da Tray.</p>
+            </div>
+            <div class="editor-section">
+                <h3>Redes sociais no rodapé</h3>
+                <p class="editor-note" id="eyewear-social-help">Informe a URL HTTPS completa do perfil. Preencha somente os canais que deseja mostrar.</p>
+                <div class="editor-split editor-split-equal editor-stack">
+                    <div class="editor-field">
+                        <label for="eyewear-social-instagram">Instagram</label>
+                        <input type="text" id="eyewear-social-instagram" name="eyewear_social_instagram_url" inputmode="url" placeholder="https://" aria-describedby="eyewear-social-help">
+                    </div>
+                    <div class="editor-field">
+                        <label for="eyewear-social-facebook">Facebook</label>
+                        <input type="text" id="eyewear-social-facebook" name="eyewear_social_facebook_url" inputmode="url" placeholder="https://" aria-describedby="eyewear-social-help">
+                    </div>
+                    <div class="editor-field">
+                        <label for="eyewear-social-tiktok">TikTok</label>
+                        <input type="text" id="eyewear-social-tiktok" name="eyewear_social_tiktok_url" inputmode="url" placeholder="https://" aria-describedby="eyewear-social-help">
+                    </div>
+                    <div class="editor-field">
+                        <label for="eyewear-social-x">X</label>
+                        <input type="text" id="eyewear-social-x" name="eyewear_social_x_url" inputmode="url" placeholder="https://" aria-describedby="eyewear-social-help">
+                    </div>
+                    <div class="editor-field">
+                        <label for="eyewear-social-pinterest">Pinterest</label>
+                        <input type="text" id="eyewear-social-pinterest" name="eyewear_social_pinterest_url" inputmode="url" placeholder="https://" aria-describedby="eyewear-social-help">
+                    </div>
+                    <div class="editor-field">
+                        <label for="eyewear-social-linkedin">LinkedIn</label>
+                        <input type="text" id="eyewear-social-linkedin" name="eyewear_social_linkedin_url" inputmode="url" placeholder="https://" aria-describedby="eyewear-social-help">
+                    </div>
+                    <div class="editor-field">
+                        <label for="eyewear-social-youtube">YouTube</label>
+                        <input type="text" id="eyewear-social-youtube" name="eyewear_social_youtube_url" inputmode="url" placeholder="https://" aria-describedby="eyewear-social-help">
+                    </div>
+                </div>
+            </div>
         </fieldset>
     </div>
 
-    <div class="editor-panel" id="eyewear-panel-color">
+    <div class="editor-panel editor-color-settings" id="eyewear-panel-color">
         <fieldset class="editor-fields">
             <legend>Paleta da loja</legend>
             <div class="editor-split editor-stack">
@@ -305,6 +454,238 @@
                 <div class="editor-preview editor-palette-preview">
                     <p class="editor-note">Amostra da paleta</p>
                     <p class="editor-palette-sample"><span>Óculos de sol</span><span>Ver produto</span></p>
+                </div>
+            </div>
+            <div class="editor-section">
+                <h3>Cores por componente</h3>
+                <p class="editor-note" id="eyewear-hex-help">Use HEX com seis dígitos, como #A20026. Deixe o campo vazio para herdar a paleta ou a cor geral correspondente.</p>
+                <div class="editor-color-groups">
+                    <details class="editor-color-group" data-color-group>
+                        <summary>Geral</summary>
+                        <div class="editor-stack">
+                            <div class="editor-split editor-split-equal editor-stack">
+                                <div class="editor-field">
+                                    <label for="eyewear-color-general-bg">Fundo da página</label>
+                                    <input type="text" id="eyewear-color-general-bg" name="eyewear_color_general_bg" maxlength="7"
+                                           placeholder="#RRGGBB" data-color="general-bg" aria-describedby="eyewear-hex-help">
+                                </div>
+                                <div class="editor-field">
+                                    <label for="eyewear-color-general-surface">Fundo dos painéis</label>
+                                    <input type="text" id="eyewear-color-general-surface" name="eyewear_color_general_surface" maxlength="7"
+                                           placeholder="#RRGGBB" data-color="general-surface" aria-describedby="eyewear-hex-help">
+                                </div>
+                                <div class="editor-field">
+                                    <label for="eyewear-color-general-text">Texto e títulos</label>
+                                    <input type="text" id="eyewear-color-general-text" name="eyewear_color_general_text" maxlength="7"
+                                           placeholder="#RRGGBB" data-color="general-text" aria-describedby="eyewear-hex-help">
+                                </div>
+                                <div class="editor-field">
+                                    <label for="eyewear-color-general-muted">Texto secundário</label>
+                                    <input type="text" id="eyewear-color-general-muted" name="eyewear_color_general_muted" maxlength="7"
+                                           placeholder="#RRGGBB" data-color="general-muted" aria-describedby="eyewear-hex-help">
+                                </div>
+                                <div class="editor-field">
+                                    <label for="eyewear-color-general-accent">Destaque e foco</label>
+                                    <input type="text" id="eyewear-color-general-accent" name="eyewear_color_general_accent" maxlength="7"
+                                           placeholder="#RRGGBB" data-color="general-accent" aria-describedby="eyewear-hex-help">
+                                </div>
+                            </div>
+                            <p class="editor-color-sample" style="--sample-bg:var(--sw-general-bg,var(--preview-surface)); --sample-text:var(--sw-general-text,var(--preview-ink))">Óculos de sol</p>
+                            <p class="editor-note" role="status" data-color-status hidden></p>
+                            <button type="button" data-reset-colors hidden>Restaurar cores gerais</button>
+                        </div>
+                    </details>
+                    <details class="editor-color-group" data-color-group>
+                        <summary>Cabeçalho</summary>
+                        <div class="editor-stack">
+                            <div class="editor-split editor-split-equal editor-stack">
+                                <div class="editor-field">
+                                    <label for="eyewear-color-header-bg">Fundo do cabeçalho</label>
+                                    <input type="text" id="eyewear-color-header-bg" name="eyewear_color_header_bg" maxlength="7"
+                                           placeholder="#RRGGBB" data-color="header-bg" aria-describedby="eyewear-hex-help">
+                                </div>
+                                <div class="editor-field">
+                                    <label for="eyewear-color-header-text">Texto e ícones do cabeçalho</label>
+                                    <input type="text" id="eyewear-color-header-text" name="eyewear_color_header_text" maxlength="7"
+                                           placeholder="#RRGGBB" data-color="header-text" aria-describedby="eyewear-hex-help">
+                                </div>
+                            </div>
+                            <p class="editor-color-sample" style="--sample-bg:var(--sw-header-bg,var(--sw-general-surface,#fff)); --sample-text:var(--sw-header-text,var(--sw-general-text,var(--preview-ink)))">Minha conta</p>
+                            <p class="editor-note" role="status" data-color-status hidden></p>
+                            <button type="button" data-reset-colors hidden>Restaurar cores do cabeçalho</button>
+                        </div>
+                    </details>
+                    <details class="editor-color-group" data-color-group>
+                        <summary>Contador da sacola</summary>
+                        <div class="editor-stack">
+                            <div class="editor-split editor-split-equal editor-stack">
+                                <div class="editor-field">
+                                    <label for="eyewear-color-bag-bg">Fundo do contador</label>
+                                    <input type="text" id="eyewear-color-bag-bg" name="eyewear_color_bag_bg" maxlength="7"
+                                           placeholder="#RRGGBB" data-color="bag-bg" aria-describedby="eyewear-hex-help">
+                                </div>
+                                <div class="editor-field">
+                                    <label for="eyewear-color-bag-text">Texto e ícone do contador</label>
+                                    <input type="text" id="eyewear-color-bag-text" name="eyewear_color_bag_text" maxlength="7"
+                                           placeholder="#RRGGBB" data-color="bag-text" aria-describedby="eyewear-hex-help">
+                                </div>
+                            </div>
+                            <p class="editor-color-sample" style="--sample-bg:var(--sw-bag-bg,#2f3132); --sample-text:var(--sw-bag-text,#fff)">Sacola · 2</p>
+                            <p class="editor-note" role="status" data-color-status hidden></p>
+                            <button type="button" data-reset-colors hidden>Restaurar cores do contador</button>
+                        </div>
+                    </details>
+                    <details class="editor-color-group" data-color-group>
+                        <summary>Menu e submenus</summary>
+                        <div class="editor-stack">
+                            <div class="editor-split editor-split-equal editor-stack">
+                                <div class="editor-field">
+                                    <label for="eyewear-color-menu-bg">Fundo do menu</label>
+                                    <input type="text" id="eyewear-color-menu-bg" name="eyewear_color_menu_bg" maxlength="7"
+                                           placeholder="#RRGGBB" data-color="menu-bg" aria-describedby="eyewear-hex-help">
+                                </div>
+                                <div class="editor-field">
+                                    <label for="eyewear-color-menu-text">Texto do menu</label>
+                                    <input type="text" id="eyewear-color-menu-text" name="eyewear_color_menu_text" maxlength="7"
+                                           placeholder="#RRGGBB" data-color="menu-text" aria-describedby="eyewear-hex-help">
+                                </div>
+                                <div class="editor-field">
+                                    <label for="eyewear-color-submenu-bg">Fundo dos submenus</label>
+                                    <input type="text" id="eyewear-color-submenu-bg" name="eyewear_color_submenu_bg" maxlength="7"
+                                           placeholder="#RRGGBB" data-color="submenu-bg" aria-describedby="eyewear-hex-help">
+                                </div>
+                                <div class="editor-field">
+                                    <label for="eyewear-color-submenu-text">Texto dos submenus</label>
+                                    <input type="text" id="eyewear-color-submenu-text" name="eyewear_color_submenu_text" maxlength="7"
+                                           placeholder="#RRGGBB" data-color="submenu-text" aria-describedby="eyewear-hex-help">
+                                </div>
+                            </div>
+                            <p class="editor-color-sample" style="--sample-bg:var(--sw-menu-bg,var(--sw-header-bg,var(--sw-general-surface,#fff))); --sample-text:var(--sw-menu-text,var(--sw-general-text,var(--preview-ink)))">Óculos de grau</p>
+                            <p class="editor-color-sample" style="--sample-bg:var(--sw-submenu-bg,var(--sw-general-surface,#fff)); --sample-text:var(--sw-submenu-text,var(--sw-menu-text,var(--sw-general-text,var(--preview-ink))))">Armações</p>
+                            <p class="editor-note" role="status" data-color-status hidden></p>
+                            <button type="button" data-reset-colors hidden>Restaurar cores do menu</button>
+                        </div>
+                    </details>
+                    <details class="editor-color-group" data-color-group>
+                        <summary>Preços e botões de produto</summary>
+                        <div class="editor-stack">
+                            <div class="editor-split editor-split-equal editor-stack">
+                                <div class="editor-field">
+                                    <label for="eyewear-color-product-price">Preço atual</label>
+                                    <input type="text" id="eyewear-color-product-price" name="eyewear_color_product_price" maxlength="7"
+                                           placeholder="#RRGGBB" data-color="product-price" aria-describedby="eyewear-hex-help">
+                                </div>
+                                <div class="editor-field">
+                                    <label for="eyewear-color-product-old-price">Preço anterior</label>
+                                    <input type="text" id="eyewear-color-product-old-price" name="eyewear_color_product_old_price" maxlength="7"
+                                           placeholder="#RRGGBB" data-color="product-old-price" aria-describedby="eyewear-hex-help">
+                                </div>
+                                <div class="editor-field">
+                                    <label for="eyewear-color-product-cta-bg">Fundo do botão de produto</label>
+                                    <input type="text" id="eyewear-color-product-cta-bg" name="eyewear_color_product_cta_bg" maxlength="7"
+                                           placeholder="#RRGGBB" data-color="product-cta-bg" aria-describedby="eyewear-hex-help">
+                                </div>
+                                <div class="editor-field">
+                                    <label for="eyewear-color-product-cta-text">Texto do botão de produto</label>
+                                    <input type="text" id="eyewear-color-product-cta-text" name="eyewear_color_product_cta_text" maxlength="7"
+                                           placeholder="#RRGGBB" data-color="product-cta-text" aria-describedby="eyewear-hex-help">
+                                </div>
+                            </div>
+                            <p class="editor-color-sample" style="--sample-bg:var(--sw-product-cta-bg,var(--sw-general-accent,var(--preview-accent))); --sample-text:var(--sw-product-cta-text,#fff)">Comprar</p>
+                            <p class="editor-color-sample" style="--sample-bg:var(--sw-general-surface,#fff); --sample-text:var(--sw-product-price,var(--sw-general-text,var(--preview-ink)))">R$ 199,00</p>
+                            <p class="editor-color-sample" style="--sample-bg:var(--sw-general-surface,#fff); --sample-text:var(--sw-product-old-price,var(--sw-general-muted,#5d5e60))">De R$ 249,00</p>
+                            <p class="editor-note" role="status" data-color-status hidden></p>
+                            <button type="button" data-reset-colors hidden>Restaurar cores dos produtos</button>
+                        </div>
+                    </details>
+                    <details class="editor-color-group" data-color-group>
+                        <summary>Newsletter</summary>
+                        <div class="editor-stack">
+                            <div class="editor-split editor-split-equal editor-stack">
+                                <div class="editor-field">
+                                    <label for="eyewear-color-newsletter-bg">Fundo da newsletter</label>
+                                    <input type="text" id="eyewear-color-newsletter-bg" name="eyewear_color_newsletter_bg" maxlength="7"
+                                           placeholder="#RRGGBB" data-color="newsletter-bg" aria-describedby="eyewear-hex-help">
+                                </div>
+                                <div class="editor-field">
+                                    <label for="eyewear-color-newsletter-text">Texto da newsletter</label>
+                                    <input type="text" id="eyewear-color-newsletter-text" name="eyewear_color_newsletter_text" maxlength="7"
+                                           placeholder="#RRGGBB" data-color="newsletter-text" aria-describedby="eyewear-hex-help">
+                                </div>
+                                <div class="editor-field">
+                                    <label for="eyewear-color-newsletter-field-bg">Fundo dos campos</label>
+                                    <input type="text" id="eyewear-color-newsletter-field-bg" name="eyewear_color_newsletter_field_bg" maxlength="7"
+                                           placeholder="#RRGGBB" data-color="newsletter-field-bg" aria-describedby="eyewear-hex-help">
+                                </div>
+                                <div class="editor-field">
+                                    <label for="eyewear-color-newsletter-field-text">Texto dos campos</label>
+                                    <input type="text" id="eyewear-color-newsletter-field-text" name="eyewear_color_newsletter_field_text" maxlength="7"
+                                           placeholder="#RRGGBB" data-color="newsletter-field-text" aria-describedby="eyewear-hex-help">
+                                </div>
+                                <div class="editor-field">
+                                    <label for="eyewear-color-newsletter-cta-bg">Fundo do botão de inscrição</label>
+                                    <input type="text" id="eyewear-color-newsletter-cta-bg" name="eyewear_color_newsletter_cta_bg" maxlength="7"
+                                           placeholder="#RRGGBB" data-color="newsletter-cta-bg" aria-describedby="eyewear-hex-help">
+                                </div>
+                                <div class="editor-field">
+                                    <label for="eyewear-color-newsletter-cta-text">Texto do botão de inscrição</label>
+                                    <input type="text" id="eyewear-color-newsletter-cta-text" name="eyewear_color_newsletter_cta_text" maxlength="7"
+                                           placeholder="#RRGGBB" data-color="newsletter-cta-text" aria-describedby="eyewear-hex-help">
+                                </div>
+                            </div>
+                            <p class="editor-color-sample" style="--sample-bg:var(--sw-newsletter-bg,var(--sw-general-text,var(--preview-ink))); --sample-text:var(--sw-newsletter-text,#fff)">Receba novidades</p>
+                            <p class="editor-color-sample" style="--sample-bg:var(--sw-newsletter-field-bg,#fff); --sample-text:var(--sw-newsletter-field-text,var(--sw-general-text,var(--preview-ink)))">Seu e-mail</p>
+                            <p class="editor-color-sample" style="--sample-bg:var(--sw-newsletter-cta-bg,var(--sw-general-accent,var(--preview-accent))); --sample-text:var(--sw-newsletter-cta-text,#fff)">Quero receber</p>
+                            <p class="editor-note" role="status" data-color-status hidden></p>
+                            <button type="button" data-reset-colors hidden>Restaurar cores da newsletter</button>
+                        </div>
+                    </details>
+                    <details class="editor-color-group" data-color-group>
+                        <summary>Depoimentos</summary>
+                        <div class="editor-stack">
+                            <div class="editor-split editor-split-equal editor-stack">
+                                <div class="editor-field">
+                                    <label for="eyewear-color-reviews-bg">Fundo dos depoimentos</label>
+                                    <input type="text" id="eyewear-color-reviews-bg" name="eyewear_color_reviews_bg" maxlength="7"
+                                           placeholder="#RRGGBB" data-color="reviews-bg" aria-describedby="eyewear-hex-help">
+                                </div>
+                                <div class="editor-field">
+                                    <label for="eyewear-color-reviews-text">Texto dos depoimentos</label>
+                                    <input type="text" id="eyewear-color-reviews-text" name="eyewear_color_reviews_text" maxlength="7"
+                                           placeholder="#RRGGBB" data-color="reviews-text" aria-describedby="eyewear-hex-help">
+                                </div>
+                            </div>
+                            <p class="editor-color-sample" style="--sample-bg:var(--sw-reviews-bg,var(--sw-general-bg,var(--preview-surface))); --sample-text:var(--sw-reviews-text,var(--sw-general-text,var(--preview-ink)))">Atendimento excelente</p>
+                            <p class="editor-note" role="status" data-color-status hidden></p>
+                            <button type="button" data-reset-colors hidden>Restaurar cores dos depoimentos</button>
+                        </div>
+                    </details>
+                    <details class="editor-color-group" data-color-group>
+                        <summary>Rodapé</summary>
+                        <div class="editor-stack">
+                            <div class="editor-split editor-split-equal editor-stack">
+                                <div class="editor-field">
+                                    <label for="eyewear-color-footer-bg">Fundo do rodapé</label>
+                                    <input type="text" id="eyewear-color-footer-bg" name="eyewear_color_footer_bg" maxlength="7"
+                                           placeholder="#RRGGBB" data-color="footer-bg" aria-describedby="eyewear-hex-help">
+                                </div>
+                                <div class="editor-field">
+                                    <label for="eyewear-color-footer-text">Texto do rodapé</label>
+                                    <input type="text" id="eyewear-color-footer-text" name="eyewear_color_footer_text" maxlength="7"
+                                           placeholder="#RRGGBB" data-color="footer-text" aria-describedby="eyewear-hex-help">
+                                </div>
+                                <div class="editor-field">
+                                    <label for="eyewear-color-footer-link">Links do rodapé</label>
+                                    <input type="text" id="eyewear-color-footer-link" name="eyewear_color_footer_link" maxlength="7"
+                                           placeholder="#RRGGBB" data-color="footer-link" aria-describedby="eyewear-hex-help">
+                                </div>
+                            </div>
+                            <p class="editor-color-sample" style="--sample-bg:var(--sw-footer-bg,var(--sw-general-surface,#fff)); --sample-text:var(--sw-footer-text,var(--sw-general-text,var(--preview-ink)))">Institucional</p>
+                            <p class="editor-color-sample" style="--sample-bg:var(--sw-footer-bg,var(--sw-general-surface,#fff)); --sample-text:var(--sw-footer-link,var(--sw-general-muted,#5d5e60))">Conheça a loja</p>
+                            <p class="editor-note" role="status" data-color-status hidden></p>
+                            <button type="button" data-reset-colors hidden>Restaurar cores do rodapé</button>
+                        </div>
+                    </details>
                 </div>
             </div>
         </fieldset>
@@ -328,10 +709,1442 @@
                         <option value="on">Exibir quando cadastradas</option>
                         <option value="off">Ocultar</option>
                     </select>
-                    <p class="editor-note" id="eyewear-campaign-help">Em Marketing → Banners, configure as posições Extra 1 e Extra 2. Use as posições Home e Mobile para a campanha principal.</p>
+                    <p class="editor-note" id="eyewear-campaign-help">Em Banners da loja na Tray, configure as posições Extra 1 e Extra 2. Os controles do banner principal ficam na aba Página inicial.</p>
                 </div>
             </div>
         </fieldset>
+    </div>
+
+    <div class="editor-panel" id="eyewear-panel-home">
+        <fieldset class="editor-fields">
+            <legend>Página inicial e mídia</legend>
+            <p class="editor-note">Cadastre imagens, links e datas em Banners da loja na Tray. Use os controles abaixo para definir onde aparecem na página inicial.</p>
+            <div class="editor-color-groups">
+                <details class="editor-color-group">
+                    <summary>Banner principal</summary>
+                    <div class="editor-stack editor-split editor-split-equal">
+                        <div class="editor-field">
+                            <label for="eyewear-hero-motion">Movimento das campanhas</label>
+                            <select id="eyewear-hero-motion" name="eyewear_hero_motion" aria-describedby="eyewear-hero-motion-help">
+                                <option value="manual">Avanço manual</option>
+                                <option value="auto">Rotação automática</option>
+                            </select>
+                            <p class="editor-note" id="eyewear-hero-motion-help">Cadastre imagens e destinos nas posições Home Desktop e Home Mobile. A rotação usa o intervalo do banner rotativo quando disponível.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-hero-pause-on-hover">Pausar com o ponteiro sobre o banner</label>
+                            <select id="eyewear-hero-pause-on-hover" name="eyewear_hero_pause_on_hover" aria-describedby="eyewear-hero-pause-on-hover-help">
+                                <option value="on">Pausar</option>
+                                <option value="off">Continuar</option>
+                            </select>
+                            <p class="editor-note" id="eyewear-hero-pause-on-hover-help">A rotação sempre pausa durante o foco pelo teclado e respeita o movimento reduzido.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-hero-dots-color">Cor do indicador ativo</label>
+                            <input type="text" id="eyewear-hero-dots-color" name="eyewear_hero_dots_color" maxlength="7" aria-describedby="eyewear-hero-dots-color-help">
+                            <p class="editor-note" id="eyewear-hero-dots-color-help">Use HEX com seis dígitos, como #FF9AAE. Vazio usa a cor original.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-hero-arrows-color">Cor das setas</label>
+                            <input type="text" id="eyewear-hero-arrows-color" name="eyewear_hero_arrows_color" maxlength="7" aria-describedby="eyewear-hero-arrows-color-help">
+                            <p class="editor-note" id="eyewear-hero-arrows-color-help">Use HEX com seis dígitos. Vazio usa branco.</p>
+                        </div>
+                    </div>
+                </details>
+                <details class="editor-color-group">
+                    <summary>Faixa de benefícios</summary>
+                    <div class="editor-stack editor-split editor-split-equal">
+                        <div class="editor-field">
+                            <label for="eyewear-benefits-mode">Conteúdo da faixa</label>
+                            <select id="eyewear-benefits-mode" name="eyewear_benefits_mode" aria-describedby="eyewear-benefits-mode-help">
+                                <option value="native">Links de serviço da Tray</option>
+                                <option value="custom">Itens personalizados</option>
+                                <option value="banner">Banners do painel</option>
+                                <option value="off">Ocultar</option>
+                            </select>
+                            <p class="editor-note" id="eyewear-benefits-mode-help">Para usar imagens, cadastre a tarja em Extra 3 para desktop e Extra 4 para mobile. Os campos abaixo são usados no modo personalizado.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-benefit-1-title">Título do benefício 1</label>
+                            <input type="text" id="eyewear-benefit-1-title" name="eyewear_benefit_1_title" maxlength="65">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-benefit-1-text">Texto do benefício 1</label>
+                            <input type="text" id="eyewear-benefit-1-text" name="eyewear_benefit_1_text" maxlength="110">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-benefit-1-icon">Ícone do benefício 1</label>
+                            <select id="eyewear-benefit-1-icon" name="eyewear_benefit_1_icon">
+                                <option value="">Automático</option>
+                                <option value="delivery">Entrega</option>
+                                <option value="payment">Pagamento</option>
+                                <option value="returns">Trocas</option>
+                                <option value="help">Atendimento</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-benefit-1-url">Destino do benefício 1</label>
+                            <input type="text" id="eyewear-benefit-1-url" name="eyewear_benefit_1_url" maxlength="400" inputmode="url">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-benefit-2-title">Título do benefício 2</label>
+                            <input type="text" id="eyewear-benefit-2-title" name="eyewear_benefit_2_title" maxlength="65">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-benefit-2-text">Texto do benefício 2</label>
+                            <input type="text" id="eyewear-benefit-2-text" name="eyewear_benefit_2_text" maxlength="110">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-benefit-2-icon">Ícone do benefício 2</label>
+                            <select id="eyewear-benefit-2-icon" name="eyewear_benefit_2_icon">
+                                <option value="">Automático</option>
+                                <option value="delivery">Entrega</option>
+                                <option value="payment">Pagamento</option>
+                                <option value="returns">Trocas</option>
+                                <option value="help">Atendimento</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-benefit-2-url">Destino do benefício 2</label>
+                            <input type="text" id="eyewear-benefit-2-url" name="eyewear_benefit_2_url" maxlength="400" inputmode="url">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-benefit-3-title">Título do benefício 3</label>
+                            <input type="text" id="eyewear-benefit-3-title" name="eyewear_benefit_3_title" maxlength="65">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-benefit-3-text">Texto do benefício 3</label>
+                            <input type="text" id="eyewear-benefit-3-text" name="eyewear_benefit_3_text" maxlength="110">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-benefit-3-icon">Ícone do benefício 3</label>
+                            <select id="eyewear-benefit-3-icon" name="eyewear_benefit_3_icon">
+                                <option value="">Automático</option>
+                                <option value="delivery">Entrega</option>
+                                <option value="payment">Pagamento</option>
+                                <option value="returns">Trocas</option>
+                                <option value="help">Atendimento</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-benefit-3-url">Destino do benefício 3</label>
+                            <input type="text" id="eyewear-benefit-3-url" name="eyewear_benefit_3_url" maxlength="400" inputmode="url">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-benefit-4-title">Título do benefício 4</label>
+                            <input type="text" id="eyewear-benefit-4-title" name="eyewear_benefit_4_title" maxlength="65">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-benefit-4-text">Texto do benefício 4</label>
+                            <input type="text" id="eyewear-benefit-4-text" name="eyewear_benefit_4_text" maxlength="110">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-benefit-4-icon">Ícone do benefício 4</label>
+                            <select id="eyewear-benefit-4-icon" name="eyewear_benefit_4_icon">
+                                <option value="">Automático</option>
+                                <option value="delivery">Entrega</option>
+                                <option value="payment">Pagamento</option>
+                                <option value="returns">Trocas</option>
+                                <option value="help">Atendimento</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-benefit-4-url">Destino do benefício 4</label>
+                            <input type="text" id="eyewear-benefit-4-url" name="eyewear_benefit_4_url" maxlength="400" inputmode="url">
+                        </div>
+                    </div>
+                </details>
+                <details class="editor-color-group">
+                    <summary>Vitrine superior</summary>
+                    <div class="editor-stack editor-split editor-split-equal">
+                        <div class="editor-field">
+                            <label for="eyewear-showcase-1-source">Origem dos produtos</label>
+                            <select id="eyewear-showcase-1-source" name="eyewear_showcase_1_source">
+                                <option value="new">Lançamentos</option>
+                                <option value="featured">Destaques</option>
+                                <option value="promotion">Ofertas</option>
+                                <option value="available">Disponíveis</option>
+                                <option value="free_shipping">Frete grátis</option>
+                                <option value="off">Ocultar vitrine</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-showcase-1-title">Título da vitrine</label>
+                            <input type="text" id="eyewear-showcase-1-title" name="eyewear_showcase_1_title" maxlength="85">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-showcase-1-limit">Quantidade máxima</label>
+                            <select id="eyewear-showcase-1-limit" name="eyewear_showcase_1_limit">
+                                <option value="8">8 produtos</option>
+                                <option value="4">4 produtos</option>
+                                <option value="12">12 produtos</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-showcase-1-media">Banner da vitrine</label>
+                            <select id="eyewear-showcase-1-media" name="eyewear_showcase_1_media" aria-describedby="eyewear-showcase-1-media-help">
+                                <option value="off">Ocultar</option>
+                                <option value="on">Mostrar</option>
+                            </select>
+                            <p class="editor-note" id="eyewear-showcase-1-media-help">Cadastre em Extra 5 para desktop e Extra 6 para mobile. Com uma só arte, ela também aparece no outro perfil.</p>
+                        </div>
+                    </div>
+                </details>
+                <details class="editor-color-group">
+                    <summary>Vitrine intermediária</summary>
+                    <div class="editor-stack editor-split editor-split-equal">
+                        <div class="editor-field">
+                            <label for="eyewear-showcase-2-source">Origem dos produtos</label>
+                            <select id="eyewear-showcase-2-source" name="eyewear_showcase_2_source">
+                                <option value="featured">Destaques</option>
+                                <option value="new">Lançamentos</option>
+                                <option value="promotion">Ofertas</option>
+                                <option value="available">Disponíveis</option>
+                                <option value="free_shipping">Frete grátis</option>
+                                <option value="off">Ocultar vitrine</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-showcase-2-title">Título da vitrine</label>
+                            <input type="text" id="eyewear-showcase-2-title" name="eyewear_showcase_2_title" maxlength="85">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-showcase-2-limit">Quantidade máxima</label>
+                            <select id="eyewear-showcase-2-limit" name="eyewear_showcase_2_limit">
+                                <option value="4">4 produtos</option>
+                                <option value="8">8 produtos</option>
+                                <option value="12">12 produtos</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-showcase-2-media">Banner da vitrine</label>
+                            <select id="eyewear-showcase-2-media" name="eyewear_showcase_2_media" aria-describedby="eyewear-showcase-2-media-help">
+                                <option value="off">Ocultar</option>
+                                <option value="on">Mostrar</option>
+                            </select>
+                            <p class="editor-note" id="eyewear-showcase-2-media-help">Cadastre em Extra 7 para desktop e Extra 8 para mobile. Com uma só arte, ela também aparece no outro perfil.</p>
+                        </div>
+                    </div>
+                </details>
+                <details class="editor-color-group">
+                    <summary>Vitrine inferior</summary>
+                    <div class="editor-stack editor-split editor-split-equal">
+                        <div class="editor-field">
+                            <label for="eyewear-showcase-3-source">Origem dos produtos</label>
+                            <select id="eyewear-showcase-3-source" name="eyewear_showcase_3_source">
+                                <option value="off">Ocultar vitrine</option>
+                                <option value="new">Lançamentos</option>
+                                <option value="featured">Destaques</option>
+                                <option value="promotion">Ofertas</option>
+                                <option value="available">Disponíveis</option>
+                                <option value="free_shipping">Frete grátis</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-showcase-3-title">Título da vitrine</label>
+                            <input type="text" id="eyewear-showcase-3-title" name="eyewear_showcase_3_title" maxlength="85">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-showcase-3-limit">Quantidade máxima</label>
+                            <select id="eyewear-showcase-3-limit" name="eyewear_showcase_3_limit">
+                                <option value="4">4 produtos</option>
+                                <option value="8">8 produtos</option>
+                                <option value="12">12 produtos</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-showcase-3-media">Banner da vitrine</label>
+                            <select id="eyewear-showcase-3-media" name="eyewear_showcase_3_media" aria-describedby="eyewear-showcase-3-media-help">
+                                <option value="off">Ocultar</option>
+                                <option value="on">Mostrar</option>
+                            </select>
+                            <p class="editor-note" id="eyewear-showcase-3-media-help">Cadastre em Extra 9 para desktop e Extra 10 para mobile. Com uma só arte, ela também aparece no outro perfil.</p>
+                        </div>
+                    </div>
+                </details>
+                <details class="editor-color-group">
+                    <summary>Categorias e marcas</summary>
+                    <div class="editor-stack editor-split editor-split-equal">
+                        <div class="editor-field">
+                            <label for="eyewear-category-display">Exibição de categorias</label>
+                            <select id="eyewear-category-display" name="eyewear_category_display">
+                                <option value="grid">Grade</option>
+                                <option value="carousel">Carrossel</option>
+                                <option value="off">Ocultar</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-category-ids">IDs das categorias em ordem</label>
+                            <input type="text" id="eyewear-category-ids" name="eyewear_category_ids" maxlength="180" aria-describedby="eyewear-category-ids-help">
+                            <p class="editor-note" id="eyewear-category-ids-help">Separe até 15 IDs por vírgulas. Vazio exibe as primeiras quatro categorias.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-category-shape">Formato das imagens de categoria</label>
+                            <select id="eyewear-category-shape" name="eyewear_category_shape">
+                                <option value="card">Retangular</option>
+                                <option value="round">Circular</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-category-alignment">Alinhamento dos nomes de categorias</label>
+                            <select id="eyewear-category-alignment" name="eyewear_category_alignment">
+                                <option value="start">À esquerda</option>
+                                <option value="center">Centralizado</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-brands-enabled">Seção de marcas</label>
+                            <select id="eyewear-brands-enabled" name="eyewear_brands_enabled">
+                                <option value="off">Ocultar</option>
+                                <option value="on">Mostrar</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-brand-ids">IDs das marcas em ordem</label>
+                            <input type="text" id="eyewear-brand-ids" name="eyewear_brand_ids" maxlength="180" aria-describedby="eyewear-brand-ids-help">
+                            <p class="editor-note" id="eyewear-brand-ids-help">Separe até 15 IDs por vírgulas. Vazio usa a ordem do catálogo.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-brands-alignment">Alinhamento das marcas</label>
+                            <select id="eyewear-brands-alignment" name="eyewear_brands_alignment">
+                                <option value="start">À esquerda</option>
+                                <option value="center">Centralizado</option>
+                            </select>
+                        </div>
+                    </div>
+                </details>
+                <details class="editor-color-group">
+                    <summary>Logos das marcas</summary>
+                    <p class="editor-note" id="eyewear-brand-logo-help">Associe cada imagem ao ID da marca. Use PNG ou JPEG, de preferência com 320 × 120 px. Sem imagem, aparece o nome cadastrado na Tray.</p>
+                    <div class="editor-stack editor-split editor-split-equal">
+                        <div class="editor-field">
+                            <label for="eyewear-brand-logo-1-id">ID da marca 1</label>
+                            <input type="text" id="eyewear-brand-logo-1-id" name="eyewear_brand_logo_1_id" inputmode="numeric" maxlength="12">
+                            <label for="eyewear-brand-logo-1-file">Arquivo da logo 1</label>
+                            <input type="file" id="eyewear-brand-logo-1-file" name="eyewear_brand_logo_1_file" accept="image/png,image/jpeg" aria-describedby="eyewear-brand-logo-help">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-brand-logo-2-id">ID da marca 2</label>
+                            <input type="text" id="eyewear-brand-logo-2-id" name="eyewear_brand_logo_2_id" inputmode="numeric" maxlength="12">
+                            <label for="eyewear-brand-logo-2-file">Arquivo da logo 2</label>
+                            <input type="file" id="eyewear-brand-logo-2-file" name="eyewear_brand_logo_2_file" accept="image/png,image/jpeg" aria-describedby="eyewear-brand-logo-help">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-brand-logo-3-id">ID da marca 3</label>
+                            <input type="text" id="eyewear-brand-logo-3-id" name="eyewear_brand_logo_3_id" inputmode="numeric" maxlength="12">
+                            <label for="eyewear-brand-logo-3-file">Arquivo da logo 3</label>
+                            <input type="file" id="eyewear-brand-logo-3-file" name="eyewear_brand_logo_3_file" accept="image/png,image/jpeg" aria-describedby="eyewear-brand-logo-help">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-brand-logo-4-id">ID da marca 4</label>
+                            <input type="text" id="eyewear-brand-logo-4-id" name="eyewear_brand_logo_4_id" inputmode="numeric" maxlength="12">
+                            <label for="eyewear-brand-logo-4-file">Arquivo da logo 4</label>
+                            <input type="file" id="eyewear-brand-logo-4-file" name="eyewear_brand_logo_4_file" accept="image/png,image/jpeg" aria-describedby="eyewear-brand-logo-help">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-brand-logo-5-id">ID da marca 5</label>
+                            <input type="text" id="eyewear-brand-logo-5-id" name="eyewear_brand_logo_5_id" inputmode="numeric" maxlength="12">
+                            <label for="eyewear-brand-logo-5-file">Arquivo da logo 5</label>
+                            <input type="file" id="eyewear-brand-logo-5-file" name="eyewear_brand_logo_5_file" accept="image/png,image/jpeg" aria-describedby="eyewear-brand-logo-help">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-brand-logo-6-id">ID da marca 6</label>
+                            <input type="text" id="eyewear-brand-logo-6-id" name="eyewear_brand_logo_6_id" inputmode="numeric" maxlength="12">
+                            <label for="eyewear-brand-logo-6-file">Arquivo da logo 6</label>
+                            <input type="file" id="eyewear-brand-logo-6-file" name="eyewear_brand_logo_6_file" accept="image/png,image/jpeg" aria-describedby="eyewear-brand-logo-help">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-brand-logo-7-id">ID da marca 7</label>
+                            <input type="text" id="eyewear-brand-logo-7-id" name="eyewear_brand_logo_7_id" inputmode="numeric" maxlength="12">
+                            <label for="eyewear-brand-logo-7-file">Arquivo da logo 7</label>
+                            <input type="file" id="eyewear-brand-logo-7-file" name="eyewear_brand_logo_7_file" accept="image/png,image/jpeg" aria-describedby="eyewear-brand-logo-help">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-brand-logo-8-id">ID da marca 8</label>
+                            <input type="text" id="eyewear-brand-logo-8-id" name="eyewear_brand_logo_8_id" inputmode="numeric" maxlength="12">
+                            <label for="eyewear-brand-logo-8-file">Arquivo da logo 8</label>
+                            <input type="file" id="eyewear-brand-logo-8-file" name="eyewear_brand_logo_8_file" accept="image/png,image/jpeg" aria-describedby="eyewear-brand-logo-help">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-brand-logo-9-id">ID da marca 9</label>
+                            <input type="text" id="eyewear-brand-logo-9-id" name="eyewear_brand_logo_9_id" inputmode="numeric" maxlength="12">
+                            <label for="eyewear-brand-logo-9-file">Arquivo da logo 9</label>
+                            <input type="file" id="eyewear-brand-logo-9-file" name="eyewear_brand_logo_9_file" accept="image/png,image/jpeg" aria-describedby="eyewear-brand-logo-help">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-brand-logo-10-id">ID da marca 10</label>
+                            <input type="text" id="eyewear-brand-logo-10-id" name="eyewear_brand_logo_10_id" inputmode="numeric" maxlength="12">
+                            <label for="eyewear-brand-logo-10-file">Arquivo da logo 10</label>
+                            <input type="file" id="eyewear-brand-logo-10-file" name="eyewear_brand_logo_10_file" accept="image/png,image/jpeg" aria-describedby="eyewear-brand-logo-help">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-brand-logo-11-id">ID da marca 11</label>
+                            <input type="text" id="eyewear-brand-logo-11-id" name="eyewear_brand_logo_11_id" inputmode="numeric" maxlength="12">
+                            <label for="eyewear-brand-logo-11-file">Arquivo da logo 11</label>
+                            <input type="file" id="eyewear-brand-logo-11-file" name="eyewear_brand_logo_11_file" accept="image/png,image/jpeg" aria-describedby="eyewear-brand-logo-help">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-brand-logo-12-id">ID da marca 12</label>
+                            <input type="text" id="eyewear-brand-logo-12-id" name="eyewear_brand_logo_12_id" inputmode="numeric" maxlength="12">
+                            <label for="eyewear-brand-logo-12-file">Arquivo da logo 12</label>
+                            <input type="file" id="eyewear-brand-logo-12-file" name="eyewear_brand_logo_12_file" accept="image/png,image/jpeg" aria-describedby="eyewear-brand-logo-help">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-brand-logo-13-id">ID da marca 13</label>
+                            <input type="text" id="eyewear-brand-logo-13-id" name="eyewear_brand_logo_13_id" inputmode="numeric" maxlength="12">
+                            <label for="eyewear-brand-logo-13-file">Arquivo da logo 13</label>
+                            <input type="file" id="eyewear-brand-logo-13-file" name="eyewear_brand_logo_13_file" accept="image/png,image/jpeg" aria-describedby="eyewear-brand-logo-help">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-brand-logo-14-id">ID da marca 14</label>
+                            <input type="text" id="eyewear-brand-logo-14-id" name="eyewear_brand_logo_14_id" inputmode="numeric" maxlength="12">
+                            <label for="eyewear-brand-logo-14-file">Arquivo da logo 14</label>
+                            <input type="file" id="eyewear-brand-logo-14-file" name="eyewear_brand_logo_14_file" accept="image/png,image/jpeg" aria-describedby="eyewear-brand-logo-help">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-brand-logo-15-id">ID da marca 15</label>
+                            <input type="text" id="eyewear-brand-logo-15-id" name="eyewear_brand_logo_15_id" inputmode="numeric" maxlength="12">
+                            <label for="eyewear-brand-logo-15-file">Arquivo da logo 15</label>
+                            <input type="file" id="eyewear-brand-logo-15-file" name="eyewear_brand_logo_15_file" accept="image/png,image/jpeg" aria-describedby="eyewear-brand-logo-help">
+                        </div>
+                    </div>
+                </details>
+                <details class="editor-color-group">
+                    <summary>Campanha editorial</summary>
+                    <div class="editor-stack editor-split editor-split-equal">
+                        <div class="editor-field">
+                            <label for="eyewear-editorial-enabled">Seção de campanha editorial</label>
+                            <select id="eyewear-editorial-enabled" name="eyewear_editorial_enabled" aria-describedby="eyewear-editorial-enabled-help">
+                                <option value="off">Ocultar</option>
+                                <option value="on">Mostrar</option>
+                            </select>
+                            <p class="editor-note" id="eyewear-editorial-enabled-help">Cadastre a imagem de campanha no banner Extra 11.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-editorial-brand">Nome da marca ou coleção</label>
+                            <input type="text" id="eyewear-editorial-brand" name="eyewear_editorial_brand" maxlength="75">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-editorial-logo">Logo da campanha</label>
+                            <input type="file" id="eyewear-editorial-logo" name="eyewear_editorial_logo" accept="image/png,image/jpeg" aria-describedby="eyewear-editorial-logo-help">
+                            <p class="editor-note" id="eyewear-editorial-logo-help">Use PNG ou JPEG, de preferência com 640 × 160 px. A imagem principal do bloco é cadastrada em Extra 11.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-editorial-title">Título da campanha</label>
+                            <input type="text" id="eyewear-editorial-title" name="eyewear_editorial_title" maxlength="90">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-editorial-text">Texto da campanha</label>
+                            <input type="text" id="eyewear-editorial-text" name="eyewear_editorial_text" maxlength="240">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-editorial-cta-label">Texto do botão</label>
+                            <input type="text" id="eyewear-editorial-cta-label" name="eyewear_editorial_cta_label" maxlength="50">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-editorial-cta-url">Destino do botão</label>
+                            <input type="text" id="eyewear-editorial-cta-url" name="eyewear_editorial_cta_url" maxlength="400" inputmode="url">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-editorial-motion">Movimento da imagem</label>
+                            <select id="eyewear-editorial-motion" name="eyewear_editorial_motion">
+                                <option value="static">Estática</option>
+                                <option value="parallax">Efeito ao rolar no desktop</option>
+                            </select>
+                        </div>
+                    </div>
+                </details>
+                <details class="editor-color-group">
+                    <summary>Vídeo, notícias e depoimentos</summary>
+                    <div class="editor-stack editor-split editor-split-equal">
+                        <div class="editor-field">
+                            <label for="eyewear-video-enabled">Vídeo da página inicial</label>
+                            <select id="eyewear-video-enabled" name="eyewear_video_enabled">
+                                <option value="off">Ocultar</option>
+                                <option value="on">Mostrar</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-video-url">URL do vídeo</label>
+                            <input type="text" id="eyewear-video-url" name="eyewear_video_url" maxlength="300" inputmode="url" aria-describedby="eyewear-video-url-help">
+                            <p class="editor-note" id="eyewear-video-url-help">Use um link público do YouTube ou Vimeo. O vídeo é carregado após o clique do visitante.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-video-title">Título do vídeo</label>
+                            <input type="text" id="eyewear-video-title" name="eyewear_video_title" maxlength="85">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-video-aspect">Proporção do vídeo</label>
+                            <select id="eyewear-video-aspect" name="eyewear_video_aspect">
+                                <option value="wide">Horizontal 16:9</option>
+                                <option value="square">Quadrada 1:1</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-home-news-mode">Bloco de notícias</label>
+                            <select id="eyewear-home-news-mode" name="eyewear_home_news_mode">
+                                <option value="on">Mostrar</option>
+                                <option value="off">Ocultar</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-home-news-title">Título adicional de notícias</label>
+                            <input type="text" id="eyewear-home-news-title" name="eyewear_home_news_title" maxlength="85">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-home-news-media">Imagem de apoio às notícias</label>
+                            <select id="eyewear-home-news-media" name="eyewear_home_news_media" aria-describedby="eyewear-home-news-media-help">
+                                <option value="off">Ocultar</option>
+                                <option value="on">Mostrar</option>
+                            </select>
+                            <p class="editor-note" id="eyewear-home-news-media-help">Cadastre a imagem no banner Extra 12.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-home-reviews-mode">Bloco de depoimentos</label>
+                            <select id="eyewear-home-reviews-mode" name="eyewear_home_reviews_mode">
+                                <option value="on">Mostrar</option>
+                                <option value="off">Ocultar</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-home-reviews-title">Título adicional de depoimentos</label>
+                            <input type="text" id="eyewear-home-reviews-title" name="eyewear_home_reviews_title" maxlength="85">
+                        </div>
+                    </div>
+                </details>
+            </div>
+        </fieldset>
+    </div>
+
+    <div class="editor-panel" id="eyewear-panel-navigation">
+        <fieldset class="editor-fields">
+            <legend>Navegação e atendimento</legend>
+            <div class="editor-color-groups">
+                <details class="editor-color-group">
+                    <summary>Cabeçalho e atendimento</summary>
+                    <div class="editor-stack editor-split editor-split-equal">
+                        <div class="editor-field">
+                            <label for="eyewear-header-contact-mode">Apresentação do atendimento</label>
+                            <select id="eyewear-header-contact-mode" name="eyewear_header_contact_mode">
+                                <option value="link">Link da Tray</option>
+                                <option value="expanded">Painel com canais da loja</option>
+                                <option value="off">Ocultar no cabeçalho</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-header-search-label">Texto da barra de busca</label>
+                            <input type="text" id="eyewear-header-search-label" name="eyewear_header_search_label" maxlength="100">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-header-offer-icon">Ícone de ofertas</label>
+                            <select id="eyewear-header-offer-icon" name="eyewear_header_offer_icon">
+                                <option value="off">Ocultar</option>
+                                <option value="on">Mostrar</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-header-cart-icon">Ícone do carrinho</label>
+                            <select id="eyewear-header-cart-icon" name="eyewear_header_cart_icon">
+                                <option value="bag">Sacola</option>
+                                <option value="cart">Carrinho</option>
+                                <option value="basket">Cesta</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-header-cart-mode">Ao abrir o carrinho</label>
+                            <select id="eyewear-header-cart-mode" name="eyewear_header_cart_mode">
+                                <option value="drawer">Mostrar resumo lateral</option>
+                                <option value="native">Ir ao carrinho da Tray</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-contact-phone">Telefone de atendimento</label>
+                            <input type="text" id="eyewear-contact-phone" name="eyewear_contact_phone" maxlength="32" inputmode="tel">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-contact-whatsapp-1">WhatsApp principal</label>
+                            <input type="text" id="eyewear-contact-whatsapp-1" name="eyewear_contact_whatsapp_1" maxlength="32" inputmode="tel" aria-describedby="eyewear-contact-whatsapp-1-help">
+                            <p class="editor-note" id="eyewear-contact-whatsapp-1-help">Informe o número internacional com DDI e DDD.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-contact-whatsapp-2">WhatsApp alternativo</label>
+                            <input type="text" id="eyewear-contact-whatsapp-2" name="eyewear_contact_whatsapp_2" maxlength="32" inputmode="tel" aria-describedby="eyewear-contact-whatsapp-2-help">
+                            <p class="editor-note" id="eyewear-contact-whatsapp-2-help">Informe o número internacional com DDI e DDD.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-contact-email">E-mail de atendimento</label>
+                            <input type="text" id="eyewear-contact-email" name="eyewear_contact_email" maxlength="120" inputmode="email">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-contact-hours">Horário de atendimento</label>
+                            <input type="text" id="eyewear-contact-hours" name="eyewear_contact_hours" maxlength="120">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-contact-location-1-name">Nome do local 1</label>
+                            <input type="text" id="eyewear-contact-location-1-name" name="eyewear_contact_location_1_name" maxlength="70">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-contact-location-1-address">Endereço do local 1</label>
+                            <input type="text" id="eyewear-contact-location-1-address" name="eyewear_contact_location_1_address" maxlength="150">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-contact-location-2-name">Nome do local 2</label>
+                            <input type="text" id="eyewear-contact-location-2-name" name="eyewear_contact_location_2_name" maxlength="70">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-contact-location-2-address">Endereço do local 2</label>
+                            <input type="text" id="eyewear-contact-location-2-address" name="eyewear_contact_location_2_address" maxlength="150">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-contact-location-3-name">Nome do local 3</label>
+                            <input type="text" id="eyewear-contact-location-3-name" name="eyewear_contact_location_3_name" maxlength="70">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-contact-location-3-address">Endereço do local 3</label>
+                            <input type="text" id="eyewear-contact-location-3-address" name="eyewear_contact_location_3_address" maxlength="150">
+                        </div>
+                    </div>
+                </details>
+                <details class="editor-color-group">
+                    <summary>Faixa de ofertas</summary>
+                    <div class="editor-stack editor-split editor-split-equal">
+                        <div class="editor-field">
+                            <label for="eyewear-offer-text">Mensagem da faixa</label>
+                            <input type="text" id="eyewear-offer-text" name="eyewear_offer_text" maxlength="180">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-offer-cta-label">Texto do link de ofertas</label>
+                            <input type="text" id="eyewear-offer-cta-label" name="eyewear_offer_cta_label" maxlength="60">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-offer-cta-url">Destino da faixa</label>
+                            <input type="text" id="eyewear-offer-cta-url" name="eyewear_offer_cta_url" maxlength="400" inputmode="url" aria-describedby="eyewear-offer-cta-url-help">
+                            <p class="editor-note" id="eyewear-offer-cta-url-help">Use um caminho da loja começando por / ou um endereço HTTPS. Vazio mantém a busca de ofertas da Tray.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-color-offer-bg">Cor do fundo da faixa</label>
+                            <input type="text" id="eyewear-color-offer-bg" name="eyewear_color_offer_bg" maxlength="7" placeholder="#RRGGBB" aria-describedby="eyewear-color-offer-bg-help">
+                            <p class="editor-note" id="eyewear-color-offer-bg-help">Use HEX com seis dígitos, como #A20026. Vazio mantém a cor padrão.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-color-offer-text">Cor do texto da faixa</label>
+                            <input type="text" id="eyewear-color-offer-text" name="eyewear_color_offer_text" maxlength="7" placeholder="#RRGGBB" aria-describedby="eyewear-color-offer-text-help">
+                            <p class="editor-note" id="eyewear-color-offer-text-help">Use HEX com seis dígitos, como #A20026. Vazio mantém a cor padrão.</p>
+                        </div>
+                    </div>
+                </details>
+                <details class="editor-color-group">
+                    <summary>Menu de categorias</summary>
+                    <div class="editor-stack editor-split editor-split-equal">
+                        <div class="editor-field">
+                            <label for="eyewear-menu-layout">Alinhamento no desktop</label>
+                            <select id="eyewear-menu-layout" name="eyewear_menu_layout">
+                                <option value="start">À esquerda</option>
+                                <option value="center">Centralizado</option>
+                                <option value="spread">Distribuído</option>
+                                <option value="end">À direita</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-menu-limit">Categorias visíveis antes do agrupador</label>
+                            <select id="eyewear-menu-limit" name="eyewear_menu_limit">
+                                <option value="all">Todas</option>
+                                <option value="3">3 categorias</option>
+                                <option value="4">4 categorias</option>
+                                <option value="5">5 categorias</option>
+                                <option value="6">6 categorias</option>
+                                <option value="8">8 categorias</option>
+                                <option value="10">10 categorias</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-menu-more-label">Nome do agrupador de categorias</label>
+                            <input type="text" id="eyewear-menu-more-label" name="eyewear_menu_more_label" maxlength="45">
+                        </div>
+                    </div>
+                </details>
+                <details class="editor-color-group">
+                    <summary>Link adicional do menu 1</summary>
+                    <div class="editor-stack editor-split editor-split-equal">
+                        <div class="editor-field">
+                            <label for="eyewear-menu-link-1-label">Texto do link</label>
+                            <input type="text" id="eyewear-menu-link-1-label" name="eyewear_menu_link_1_label" maxlength="55">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-menu-link-1-url">Destino do link</label>
+                            <input type="text" id="eyewear-menu-link-1-url" name="eyewear_menu_link_1_url" maxlength="400" inputmode="url" aria-describedby="eyewear-menu-link-1-url-help">
+                            <p class="editor-note" id="eyewear-menu-link-1-url-help">Use um caminho da loja começando por / ou um endereço HTTPS.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-menu-link-1-placement">Posição do link</label>
+                            <select id="eyewear-menu-link-1-placement" name="eyewear_menu_link_1_placement">
+                                <option value="after">Depois das categorias</option>
+                                <option value="before">Antes das categorias</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-menu-link-1-color">Cor do link</label>
+                            <input type="text" id="eyewear-menu-link-1-color" name="eyewear_menu_link_1_color" maxlength="7" placeholder="#RRGGBB" aria-describedby="eyewear-menu-link-1-color-help">
+                            <p class="editor-note" id="eyewear-menu-link-1-color-help">Use HEX com seis dígitos, como #A20026. Vazio mantém a cor padrão.</p>
+                        </div>
+                    </div>
+                </details>
+                <details class="editor-color-group">
+                    <summary>Link adicional do menu 2</summary>
+                    <div class="editor-stack editor-split editor-split-equal">
+                        <div class="editor-field">
+                            <label for="eyewear-menu-link-2-label">Texto do link</label>
+                            <input type="text" id="eyewear-menu-link-2-label" name="eyewear_menu_link_2_label" maxlength="55">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-menu-link-2-url">Destino do link</label>
+                            <input type="text" id="eyewear-menu-link-2-url" name="eyewear_menu_link_2_url" maxlength="400" inputmode="url" aria-describedby="eyewear-menu-link-2-url-help">
+                            <p class="editor-note" id="eyewear-menu-link-2-url-help">Use um caminho da loja começando por / ou um endereço HTTPS.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-menu-link-2-placement">Posição do link</label>
+                            <select id="eyewear-menu-link-2-placement" name="eyewear_menu_link_2_placement">
+                                <option value="after">Depois das categorias</option>
+                                <option value="before">Antes das categorias</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-menu-link-2-color">Cor do link</label>
+                            <input type="text" id="eyewear-menu-link-2-color" name="eyewear_menu_link_2_color" maxlength="7" placeholder="#RRGGBB" aria-describedby="eyewear-menu-link-2-color-help">
+                            <p class="editor-note" id="eyewear-menu-link-2-color-help">Use HEX com seis dígitos, como #A20026. Vazio mantém a cor padrão.</p>
+                        </div>
+                    </div>
+                </details>
+                <details class="editor-color-group">
+                    <summary>Link adicional do menu 3</summary>
+                    <div class="editor-stack editor-split editor-split-equal">
+                        <div class="editor-field">
+                            <label for="eyewear-menu-link-3-label">Texto do link</label>
+                            <input type="text" id="eyewear-menu-link-3-label" name="eyewear_menu_link_3_label" maxlength="55">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-menu-link-3-url">Destino do link</label>
+                            <input type="text" id="eyewear-menu-link-3-url" name="eyewear_menu_link_3_url" maxlength="400" inputmode="url" aria-describedby="eyewear-menu-link-3-url-help">
+                            <p class="editor-note" id="eyewear-menu-link-3-url-help">Use um caminho da loja começando por / ou um endereço HTTPS.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-menu-link-3-placement">Posição do link</label>
+                            <select id="eyewear-menu-link-3-placement" name="eyewear_menu_link_3_placement">
+                                <option value="after">Depois das categorias</option>
+                                <option value="before">Antes das categorias</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-menu-link-3-color">Cor do link</label>
+                            <input type="text" id="eyewear-menu-link-3-color" name="eyewear_menu_link_3_color" maxlength="7" placeholder="#RRGGBB" aria-describedby="eyewear-menu-link-3-color-help">
+                            <p class="editor-note" id="eyewear-menu-link-3-color-help">Use HEX com seis dígitos, como #A20026. Vazio mantém a cor padrão.</p>
+                        </div>
+                    </div>
+                </details>
+                <details class="editor-color-group">
+                    <summary>Redes sociais e atalhos</summary>
+                    <div class="editor-stack editor-split editor-split-equal">
+                        <div class="editor-field">
+                            <label for="eyewear-home-instagram">Chamada de Instagram na página inicial</label>
+                            <select id="eyewear-home-instagram" name="eyewear_home_instagram" aria-describedby="eyewear-home-instagram-help">
+                                <option value="off">Ocultar</option>
+                                <option value="on">Mostrar</option>
+                            </select>
+                            <p class="editor-note" id="eyewear-home-instagram-help">Use o endereço do perfil cadastrado na aba Minha loja.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-instagram-title">Título da chamada de Instagram</label>
+                            <input type="text" id="eyewear-instagram-title" name="eyewear_instagram_title" maxlength="90">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-instagram-text">Texto da chamada de Instagram</label>
+                            <input type="text" id="eyewear-instagram-text" name="eyewear_instagram_text" maxlength="180">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-floating-whatsapp">Atalho flutuante de WhatsApp</label>
+                            <select id="eyewear-floating-whatsapp" name="eyewear_floating_whatsapp" aria-describedby="eyewear-floating-whatsapp-help">
+                                <option value="off">Ocultar</option>
+                                <option value="on">Mostrar</option>
+                            </select>
+                            <p class="editor-note" id="eyewear-floating-whatsapp-help">Usa o primeiro número válido informado em Atendimento.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-floating-instagram">Atalho flutuante de Instagram</label>
+                            <select id="eyewear-floating-instagram" name="eyewear_floating_instagram">
+                                <option value="off">Ocultar</option>
+                                <option value="on">Mostrar</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-floating-back-to-top">Link para o início da página</label>
+                            <select id="eyewear-floating-back-to-top" name="eyewear_floating_back_to_top">
+                                <option value="footer">Mostrar no rodapé</option>
+                                <option value="floating">Mostrar nos atalhos flutuantes</option>
+                                <option value="off">Ocultar</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-social-shortcut-position">Posição dos atalhos flutuantes</label>
+                            <select id="eyewear-social-shortcut-position" name="eyewear_social_shortcut_position">
+                                <option value="right">Direita</option>
+                                <option value="left">Esquerda</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-social-shortcut-message">Mensagem inicial de WhatsApp</label>
+                            <input type="text" id="eyewear-social-shortcut-message" name="eyewear_social_shortcut_message" maxlength="180">
+                        </div>
+                    </div>
+                </details>
+                <details class="editor-color-group">
+                    <summary>Rastreio de pedidos</summary>
+                    <div class="editor-stack editor-split editor-split-equal">
+                        <div class="editor-field">
+                            <label for="eyewear-tracking-mode">Apresentação do rastreio</label>
+                            <select id="eyewear-tracking-mode" name="eyewear_tracking_mode" aria-describedby="eyewear-tracking-mode-help">
+                                <option value="native">Link da Tray</option>
+                                <option value="providers">Link da Tray e portais de transportadoras</option>
+                                <option value="off">Ocultar no rodapé</option>
+                            </select>
+                            <p class="editor-note" id="eyewear-tracking-mode-help">Informe apenas portais oficiais das transportadoras. O cliente digita o código no portal selecionado.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-color-tracking-bg">Cor do fundo do painel de rastreio</label>
+                            <input type="text" id="eyewear-color-tracking-bg" name="eyewear_color_tracking_bg" maxlength="7" placeholder="#RRGGBB" aria-describedby="eyewear-color-tracking-bg-help">
+                            <p class="editor-note" id="eyewear-color-tracking-bg-help">Use HEX com seis dígitos, como #A20026. Vazio mantém a cor padrão.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-color-tracking-text">Cor do texto do painel de rastreio</label>
+                            <input type="text" id="eyewear-color-tracking-text" name="eyewear_color_tracking_text" maxlength="7" placeholder="#RRGGBB" aria-describedby="eyewear-color-tracking-text-help">
+                            <p class="editor-note" id="eyewear-color-tracking-text-help">Use HEX com seis dígitos, como #A20026. Vazio mantém a cor padrão.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-tracking-provider-1-name">Transportadora 1</label>
+                            <input type="text" id="eyewear-tracking-provider-1-name" name="eyewear_tracking_provider_1_name" maxlength="60">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-tracking-provider-1-url">Portal HTTPS da transportadora 1</label>
+                            <input type="text" id="eyewear-tracking-provider-1-url" name="eyewear_tracking_provider_1_url" maxlength="340" inputmode="url">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-tracking-provider-1-help">Orientação para o cliente na transportadora 1</label>
+                            <input type="text" id="eyewear-tracking-provider-1-help" name="eyewear_tracking_provider_1_help" maxlength="160">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-tracking-provider-2-name">Transportadora 2</label>
+                            <input type="text" id="eyewear-tracking-provider-2-name" name="eyewear_tracking_provider_2_name" maxlength="60">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-tracking-provider-2-url">Portal HTTPS da transportadora 2</label>
+                            <input type="text" id="eyewear-tracking-provider-2-url" name="eyewear_tracking_provider_2_url" maxlength="340" inputmode="url">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-tracking-provider-2-help">Orientação para o cliente na transportadora 2</label>
+                            <input type="text" id="eyewear-tracking-provider-2-help" name="eyewear_tracking_provider_2_help" maxlength="160">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-tracking-provider-3-name">Transportadora 3</label>
+                            <input type="text" id="eyewear-tracking-provider-3-name" name="eyewear_tracking_provider_3_name" maxlength="60">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-tracking-provider-3-url">Portal HTTPS da transportadora 3</label>
+                            <input type="text" id="eyewear-tracking-provider-3-url" name="eyewear_tracking_provider_3_url" maxlength="340" inputmode="url">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-tracking-provider-3-help">Orientação para o cliente na transportadora 3</label>
+                            <input type="text" id="eyewear-tracking-provider-3-help" name="eyewear_tracking_provider_3_help" maxlength="160">
+                        </div>
+                    </div>
+                </details>
+            </div>
+        </fieldset>
+    </div>
+
+    <div class="editor-panel" id="eyewear-panel-catalog">
+        <fieldset class="editor-fields">
+            <legend>Catálogo e compra</legend>
+            <div class="editor-color-groups">
+                <details class="editor-color-group">
+                    <summary>Categorias e busca</summary>
+                    <div class="editor-stack editor-split editor-split-equal">
+                        <div class="editor-field">
+                            <label for="eyewear-listing-filter-layout">Posição dos filtros</label>
+                            <select id="eyewear-listing-filter-layout" name="eyewear_listing_filter_layout" aria-describedby="eyewear-listing-filter-layout-help">
+                                <option value="sidebar">Lateral no desktop</option>
+                                <option value="top">Painel acima dos resultados</option>
+                            </select>
+                            <p class="editor-note" id="eyewear-listing-filter-layout-help">A busca e o filtro inteligente da Tray permanecem disponíveis.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-listing-view">Apresentação dos resultados</label>
+                            <select id="eyewear-listing-view" name="eyewear_listing_view">
+                                <option value="grid">Grade</option>
+                                <option value="list">Lista</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-listing-comparison">Comparação de produtos</label>
+                            <select id="eyewear-listing-comparison" name="eyewear_listing_comparison">
+                                <option value="native">Usar configuração da Tray</option>
+                                <option value="off">Ocultar na listagem</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-listing-seals">Selos nos cards</label>
+                            <select id="eyewear-listing-seals" name="eyewear_listing_seals">
+                                <option value="on">Mostrar</option>
+                                <option value="off">Ocultar</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-showcase-order">Ordenação das vitrines da home</label>
+                            <select id="eyewear-showcase-order" name="eyewear_showcase_order" aria-describedby="eyewear-showcase-order-help">
+                                <option value="native">Padrão da vitrine</option>
+                                <option value="recent">Mais recentes</option>
+                                <option value="name_asc">Nome de A a Z</option>
+                                <option value="name_desc">Nome de Z a A</option>
+                                <option value="price_asc">Menor preço</option>
+                                <option value="price_desc">Maior preço</option>
+                            </select>
+                            <p class="editor-note" id="eyewear-showcase-order-help">Categorias e busca continuam usando a ordenação nativa da Tray.</p>
+                        </div>
+                    </div>
+                </details>
+                <details class="editor-color-group">
+                    <summary>Cards de produto</summary>
+                    <div class="editor-stack editor-split editor-split-equal">
+                        <div class="editor-field">
+                            <label for="eyewear-card-cta-mode">Ação principal do card</label>
+                            <select id="eyewear-card-cta-mode" name="eyewear_card_cta_mode" aria-describedby="eyewear-card-cta-mode-help">
+                                <option value="native">Compra rápida quando disponível</option>
+                                <option value="details">Abrir a página do produto</option>
+                                <option value="hidden">Ocultar botão visual</option>
+                            </select>
+                            <p class="editor-note" id="eyewear-card-cta-mode-help">O nome do produto continua acessível como link.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-card-cta-label">Texto do botão do card</label>
+                            <input type="text" id="eyewear-card-cta-label" name="eyewear_card_cta_label" maxlength="42">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-card-cta-reveal">Exibição do botão com mouse</label>
+                            <select id="eyewear-card-cta-reveal" name="eyewear_card_cta_reveal">
+                                <option value="always">Sempre visível</option>
+                                <option value="hover">Ao passar o mouse ou focar</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-card-cta-icon">Ícone no desktop</label>
+                            <select id="eyewear-card-cta-icon" name="eyewear_card_cta_icon">
+                                <option value="none">Sem ícone</option>
+                                <option value="diamond">Diamante</option>
+                                <option value="cart">Carrinho</option>
+                                <option value="eye">Olho</option>
+                                <option value="heart">Coração</option>
+                                <option value="basket">Cesta</option>
+                                <option value="bag">Sacola</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-card-cta-mobile-icon">Ícone no celular</label>
+                            <select id="eyewear-card-cta-mobile-icon" name="eyewear_card_cta_mobile_icon">
+                                <option value="inherit">Usar o ícone do desktop</option>
+                                <option value="none">Sem ícone</option>
+                                <option value="diamond">Diamante</option>
+                                <option value="cart">Carrinho</option>
+                                <option value="eye">Olho</option>
+                                <option value="heart">Coração</option>
+                                <option value="basket">Cesta</option>
+                                <option value="bag">Sacola</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-card-image-shape">Proporção da imagem</label>
+                            <select id="eyewear-card-image-shape" name="eyewear_card_image_shape">
+                                <option value="standard">Horizontal</option>
+                                <option value="portrait">Vertical</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-card-whatsapp">Atalho de WhatsApp no card</label>
+                            <select id="eyewear-card-whatsapp" name="eyewear_card_whatsapp" aria-describedby="eyewear-card-whatsapp-help">
+                                <option value="off">Ocultar</option>
+                                <option value="on">Mostrar</option>
+                            </select>
+                            <p class="editor-note" id="eyewear-card-whatsapp-help">Usa o primeiro WhatsApp válido da aba Navegação.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-card-whatsapp-message">Mensagem inicial sobre o produto</label>
+                            <input type="text" id="eyewear-card-whatsapp-message" name="eyewear_card_whatsapp_message" maxlength="150">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-card-show-savings">Economia em promoção com prazo</label>
+                            <select id="eyewear-card-show-savings" name="eyewear_card_show_savings">
+                                <option value="off">Ocultar</option>
+                                <option value="on">Mostrar</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-card-show-deadline">Tempo restante da promoção</label>
+                            <select id="eyewear-card-show-deadline" name="eyewear_card_show_deadline" aria-describedby="eyewear-card-show-deadline-help">
+                                <option value="off">Ocultar</option>
+                                <option value="on">Mostrar</option>
+                            </select>
+                            <p class="editor-note" id="eyewear-card-show-deadline-help">Disponível para produtos simples com preço público e data final da promoção.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-color-product-offer-bg">Cor do fundo de economia e prazo</label>
+                            <input type="text" id="eyewear-color-product-offer-bg" name="eyewear_color_product_offer_bg" maxlength="7" placeholder="#RRGGBB" aria-describedby="eyewear-color-product-offer-bg-help">
+                            <p class="editor-note" id="eyewear-color-product-offer-bg-help">Use HEX com seis dígitos. Vazio mantém a paleta.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-color-product-offer-text">Cor do texto de economia e prazo</label>
+                            <input type="text" id="eyewear-color-product-offer-text" name="eyewear_color_product_offer_text" maxlength="7" placeholder="#RRGGBB" aria-describedby="eyewear-color-product-offer-text-help">
+                            <p class="editor-note" id="eyewear-color-product-offer-text-help">Use HEX com seis dígitos. Vazio mantém a paleta.</p>
+                        </div>
+                    </div>
+                </details>
+                <details class="editor-color-group">
+                    <summary>Página de produto</summary>
+                    <div class="editor-stack editor-split editor-split-equal">
+                        <div class="editor-field">
+                            <label for="eyewear-pdp-reviews">Avaliações do produto</label>
+                            <select id="eyewear-pdp-reviews" name="eyewear_pdp_reviews">
+                                <option value="native">Usar configuração da Tray</option>
+                                <option value="off">Ocultar</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-pdp-related">Produtos relacionados</label>
+                            <select id="eyewear-pdp-related" name="eyewear_pdp_related">
+                                <option value="native">Mostrar quando houver na Tray</option>
+                                <option value="off">Ocultar</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-pdp-share">Indicação do produto</label>
+                            <select id="eyewear-pdp-share" name="eyewear_pdp_share">
+                                <option value="native">Compartilhamento da Tray</option>
+                                <option value="email">Indicar por e-mail</option>
+                                <option value="off">Ocultar</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-pdp-layout">Alinhamento das informações</label>
+                            <select id="eyewear-pdp-layout" name="eyewear_pdp_layout">
+                                <option value="start">À esquerda</option>
+                                <option value="center">Centralizado</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-pdp-cta-label">Texto do botão de compra</label>
+                            <input type="text" id="eyewear-pdp-cta-label" name="eyewear_pdp_cta_label" maxlength="42" aria-describedby="eyewear-pdp-cta-label-help">
+                            <p class="editor-note" id="eyewear-pdp-cta-label-help">A personalização é aplicada aos botões de texto compatíveis, preservando o formulário da Tray.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-pdp-cta-icon">Ícone do botão de compra</label>
+                            <select id="eyewear-pdp-cta-icon" name="eyewear_pdp_cta_icon">
+                                <option value="none">Sem ícone</option>
+                                <option value="diamond">Diamante</option>
+                                <option value="cart">Carrinho</option>
+                                <option value="eye">Olho</option>
+                                <option value="heart">Coração</option>
+                                <option value="basket">Cesta</option>
+                                <option value="bag">Sacola</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-pdp-show-deadline">Tempo restante na página de produto</label>
+                            <select id="eyewear-pdp-show-deadline" name="eyewear_pdp_show_deadline">
+                                <option value="off">Ocultar</option>
+                                <option value="on">Mostrar</option>
+                            </select>
+                        </div>
+                    </div>
+                </details>
+                <details class="editor-color-group">
+                    <summary>Catálogo e orçamento</summary>
+                    <div class="editor-stack editor-split editor-split-equal">
+                        <div class="editor-field">
+                            <label for="eyewear-catalog-cta-mode">Apresentação de compra</label>
+                            <select id="eyewear-catalog-cta-mode" name="eyewear_catalog_cta_mode" aria-describedby="eyewear-catalog-cta-mode-help">
+                                <option value="purchase">Compra da Tray</option>
+                                <option value="quote">Solicitar orçamento</option>
+                            </select>
+                            <p class="editor-note" id="eyewear-catalog-cta-mode-help">Para restringir compras ou preços por perfil, configure as permissões e regras comerciais no painel da Tray.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-catalog-quote-products">IDs dos produtos sob orçamento</label>
+                            <input type="text" id="eyewear-catalog-quote-products" name="eyewear_catalog_quote_products" maxlength="1300" aria-describedby="eyewear-catalog-quote-products-help">
+                            <p class="editor-note" id="eyewear-catalog-quote-products-help">Separe até 100 IDs por vírgulas. No modo orçamento, deixe vazio para aplicar a todos os produtos.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-catalog-quote-label">Texto do botão de orçamento</label>
+                            <input type="text" id="eyewear-catalog-quote-label" name="eyewear_catalog_quote_label" maxlength="42">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-catalog-quote-route">Destino do orçamento</label>
+                            <input type="text" id="eyewear-catalog-quote-route" name="eyewear_catalog_quote_route" maxlength="400" inputmode="url" aria-describedby="eyewear-catalog-quote-route-help">
+                            <p class="editor-note" id="eyewear-catalog-quote-route-help">Informe um caminho da loja começando por / ou uma URL HTTPS do canal de orçamento. Vazio usa o contato nativo.</p>
+                        </div>
+                    </div>
+                </details>
+            </div>
+        </fieldset>
+    </div>
+
+    <div class="editor-panel" id="eyewear-panel-communication">
+        <fieldset class="editor-fields">
+            <legend>Comunicação e privacidade</legend>
+            <p class="editor-note">Pop-ups automáticos aparecem na home, nas categorias e na busca, com uma janela por página.</p>
+            <div class="editor-color-groups">
+                <details class="editor-color-group">
+                    <summary>Newsletter</summary>
+                    <div class="editor-stack editor-split editor-split-equal">
+                        <div class="editor-field">
+                            <label for="eyewear-newsletter-footer">Formulário de newsletter no rodapé</label>
+                            <select id="eyewear-newsletter-footer" name="eyewear_newsletter_footer" aria-describedby="eyewear-newsletter-footer-help">
+                                <option value="on">Mostrar</option>
+                                <option value="off">Ocultar</option>
+                            </select>
+                            <p class="editor-note" id="eyewear-newsletter-footer-help">Deixe ativo para atender ao requisito de newsletter na homologação da Tray.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-newsletter-title">Título da newsletter no rodapé</label>
+                            <input type="text" id="eyewear-newsletter-title" name="eyewear_newsletter_title" maxlength="95">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-newsletter-subtitle">Texto da newsletter no rodapé</label>
+                            <input type="text" id="eyewear-newsletter-subtitle" name="eyewear_newsletter_subtitle" maxlength="180">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-newsletter-cta">Botão da newsletter no rodapé</label>
+                            <input type="text" id="eyewear-newsletter-cta" name="eyewear_newsletter_cta" maxlength="45">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-newsletter-popup-enabled">Pop-up de newsletter</label>
+                            <select id="eyewear-newsletter-popup-enabled" name="eyewear_newsletter_popup_enabled" aria-describedby="eyewear-newsletter-popup-enabled-help">
+                                <option value="off">Ocultar</option>
+                                <option value="on">Mostrar</option>
+                            </select>
+                            <p class="editor-note" id="eyewear-newsletter-popup-enabled-help">O formulário usa o cadastro de assinantes da Tray. A janela pode abrir após 5 segundos, uma vez a cada 24 horas.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-newsletter-popup-title">Título do pop-up de newsletter</label>
+                            <input type="text" id="eyewear-newsletter-popup-title" name="eyewear_newsletter_popup_title" maxlength="95">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-newsletter-popup-text">Texto do pop-up de newsletter</label>
+                            <input type="text" id="eyewear-newsletter-popup-text" name="eyewear_newsletter_popup_text" maxlength="180">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-newsletter-popup-cta">Botão do pop-up de newsletter</label>
+                            <input type="text" id="eyewear-newsletter-popup-cta" name="eyewear_newsletter_popup_cta" maxlength="45">
+                        </div>
+                    </div>
+                </details>
+                <details class="editor-color-group">
+                    <summary>Privacidade e vídeos incorporados</summary>
+                    <div class="editor-stack editor-split editor-split-equal">
+                        <div class="editor-field">
+                            <label for="eyewear-privacy-notice-enabled">Aviso informativo de privacidade</label>
+                            <select id="eyewear-privacy-notice-enabled" name="eyewear_privacy_notice_enabled" aria-describedby="eyewear-privacy-notice-enabled-help">
+                                <option value="off">Ocultar</option>
+                                <option value="on">Mostrar</option>
+                            </select>
+                            <p class="editor-note" id="eyewear-privacy-notice-enabled-help">O fechamento do aviso apenas dispensa a mensagem.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-privacy-notice-text">Texto do aviso de privacidade</label>
+                            <input type="text" id="eyewear-privacy-notice-text" name="eyewear_privacy_notice_text" maxlength="300">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-privacy-notice-button">Botão para fechar o aviso</label>
+                            <input type="text" id="eyewear-privacy-notice-button" name="eyewear_privacy_notice_button" maxlength="45">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-privacy-policy-url">URL da política de privacidade</label>
+                            <input type="text" id="eyewear-privacy-policy-url" name="eyewear_privacy_policy_url" maxlength="400" inputmode="url" aria-describedby="eyewear-privacy-policy-url-help">
+                            <p class="editor-note" id="eyewear-privacy-policy-url-help">Use um caminho da loja começando por / ou um endereço HTTPS.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-privacy-preferences-url">URL da central de privacidade da loja</label>
+                            <input type="text" id="eyewear-privacy-preferences-url" name="eyewear_privacy_preferences_url" maxlength="400" inputmode="url" aria-describedby="eyewear-privacy-preferences-url-help">
+                            <p class="editor-note" id="eyewear-privacy-preferences-url-help">Informe o endereço da solução de preferências aprovada pela loja, quando houver.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-privacy-media-control">Escolha para vídeos incorporados</label>
+                            <select id="eyewear-privacy-media-control" name="eyewear_privacy_media_control" aria-describedby="eyewear-privacy-media-control-help">
+                                <option value="off">Carregar ao clicar no player</option>
+                                <option value="on">Pedir escolha antes do carregamento</option>
+                            </select>
+                            <p class="editor-note" id="eyewear-privacy-media-control-help">A opção controla os players da home. Configure os scripts da Tray e dos aplicativos na solução de privacidade da loja.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-color-privacy-bg">Cor do fundo do aviso de privacidade</label>
+                            <input type="text" id="eyewear-color-privacy-bg" name="eyewear_color_privacy_bg" maxlength="7" placeholder="#RRGGBB" aria-describedby="eyewear-color-privacy-bg-help">
+                            <p class="editor-note" id="eyewear-color-privacy-bg-help">Use HEX com seis dígitos. Vazio mantém a cor padrão.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-color-privacy-text">Cor do texto do aviso de privacidade</label>
+                            <input type="text" id="eyewear-color-privacy-text" name="eyewear_color_privacy_text" maxlength="7" placeholder="#RRGGBB" aria-describedby="eyewear-color-privacy-text-help">
+                            <p class="editor-note" id="eyewear-color-privacy-text-help">Use HEX com seis dígitos. Vazio mantém a cor padrão.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-color-privacy-button-bg">Cor do fundo dos botões de privacidade</label>
+                            <input type="text" id="eyewear-color-privacy-button-bg" name="eyewear_color_privacy_button_bg" maxlength="7" placeholder="#RRGGBB" aria-describedby="eyewear-color-privacy-button-bg-help">
+                            <p class="editor-note" id="eyewear-color-privacy-button-bg-help">Use HEX com seis dígitos. Vazio mantém a cor padrão.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-color-privacy-button-text">Cor do texto dos botões de privacidade</label>
+                            <input type="text" id="eyewear-color-privacy-button-text" name="eyewear_color_privacy_button_text" maxlength="7" placeholder="#RRGGBB" aria-describedby="eyewear-color-privacy-button-text-help">
+                            <p class="editor-note" id="eyewear-color-privacy-button-text-help">Use HEX com seis dígitos. Vazio mantém a cor padrão.</p>
+                        </div>
+                    </div>
+                </details>
+                <details class="editor-color-group">
+                    <summary>Pop-up de aviso</summary>
+                    <div class="editor-stack editor-split editor-split-equal">
+                        <div class="editor-field">
+                            <label for="eyewear-popup-notice-enabled">Pop-up de comunicação da loja</label>
+                            <select id="eyewear-popup-notice-enabled" name="eyewear_popup_notice_enabled">
+                                <option value="off">Ocultar</option>
+                                <option value="on">Mostrar</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-popup-notice-title">Título do aviso</label>
+                            <input type="text" id="eyewear-popup-notice-title" name="eyewear_popup_notice_title" maxlength="95">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-popup-notice-text">Texto do aviso</label>
+                            <input type="text" id="eyewear-popup-notice-text" name="eyewear_popup_notice_text" maxlength="300">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-popup-notice-cta">Texto do link do aviso</label>
+                            <input type="text" id="eyewear-popup-notice-cta" name="eyewear_popup_notice_cta" maxlength="45">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-popup-notice-url">Destino do link do aviso</label>
+                            <input type="text" id="eyewear-popup-notice-url" name="eyewear_popup_notice_url" maxlength="400" inputmode="url" aria-describedby="eyewear-popup-notice-url-help">
+                            <p class="editor-note" id="eyewear-popup-notice-url-help">Use um caminho da loja começando por / ou um endereço HTTPS.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-popup-notice-image">Imagem do aviso</label>
+                            <select id="eyewear-popup-notice-image" name="eyewear_popup_notice_image" aria-describedby="eyewear-popup-notice-image-help">
+                                <option value="">Sem imagem</option>
+                                <option value="extra1">Banner Extra 1</option>
+                                <option value="extra2">Banner Extra 2</option>
+                                <option value="extra11">Banner Extra 11</option>
+                            </select>
+                            <p class="editor-note" id="eyewear-popup-notice-image-help">A imagem e o texto alternativo vêm do cadastro de banners da Tray.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-popup-notice-audience">Público do aviso</label>
+                            <select id="eyewear-popup-notice-audience" name="eyewear_popup_notice_audience">
+                                <option value="all">Todos</option>
+                                <option value="guest">Visitantes sem login</option>
+                                <option value="logged">Clientes identificados</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-popup-notice-frequency">Frequência do aviso</label>
+                            <select id="eyewear-popup-notice-frequency" name="eyewear_popup_notice_frequency">
+                                <option value="day">Uma vez a cada 24 horas</option>
+                                <option value="session">Uma vez por sessão da aba</option>
+                            </select>
+                        </div>
+                    </div>
+                </details>
+                <details class="editor-color-group">
+                    <summary>Pop-up de saída</summary>
+                    <div class="editor-stack editor-split editor-split-equal">
+                        <div class="editor-field">
+                            <label for="eyewear-popup-exit-enabled">Pop-up de saída</label>
+                            <select id="eyewear-popup-exit-enabled" name="eyewear_popup_exit_enabled" aria-describedby="eyewear-popup-exit-enabled-help">
+                                <option value="off">Ocultar</option>
+                                <option value="on">Mostrar</option>
+                            </select>
+                            <p class="editor-note" id="eyewear-popup-exit-enabled-help">Em dispositivos com mouse, aparece ao sair pela parte superior da janela.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-popup-exit-mobile">Alternativa para celular</label>
+                            <select id="eyewear-popup-exit-mobile" name="eyewear_popup_exit_mobile">
+                                <option value="off">Ocultar</option>
+                                <option value="delay">Exibir depois de 20 segundos</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-popup-exit-audience">Público do pop-up de saída</label>
+                            <select id="eyewear-popup-exit-audience" name="eyewear_popup_exit_audience">
+                                <option value="all">Todos</option>
+                                <option value="guest">Visitantes sem login</option>
+                                <option value="logged">Clientes identificados</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-popup-exit-frequency">Frequência do pop-up de saída</label>
+                            <select id="eyewear-popup-exit-frequency" name="eyewear_popup_exit_frequency">
+                                <option value="session">Uma vez por sessão da aba</option>
+                                <option value="day">Uma vez a cada 24 horas</option>
+                            </select>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-popup-exit-title">Título do pop-up de saída</label>
+                            <input type="text" id="eyewear-popup-exit-title" name="eyewear_popup_exit_title" maxlength="95">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-popup-exit-text">Texto do pop-up de saída</label>
+                            <input type="text" id="eyewear-popup-exit-text" name="eyewear_popup_exit_text" maxlength="300">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-popup-exit-cta">Texto do link do pop-up de saída</label>
+                            <input type="text" id="eyewear-popup-exit-cta" name="eyewear_popup_exit_cta" maxlength="45">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-popup-exit-url">Destino do link do pop-up de saída</label>
+                            <input type="text" id="eyewear-popup-exit-url" name="eyewear_popup_exit_url" maxlength="400" inputmode="url" aria-describedby="eyewear-popup-exit-url-help">
+                            <p class="editor-note" id="eyewear-popup-exit-url-help">Use um caminho da loja começando por / ou um endereço HTTPS.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-popup-exit-logged-title">Título de saída para clientes identificados</label>
+                            <input type="text" id="eyewear-popup-exit-logged-title" name="eyewear_popup_exit_logged_title" maxlength="95">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-popup-exit-logged-text">Texto de saída para clientes identificados</label>
+                            <input type="text" id="eyewear-popup-exit-logged-text" name="eyewear_popup_exit_logged_text" maxlength="300">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-popup-exit-logged-cta">Texto do link de saída para clientes identificados</label>
+                            <input type="text" id="eyewear-popup-exit-logged-cta" name="eyewear_popup_exit_logged_cta" maxlength="45">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-popup-exit-logged-url">Destino do link de saída para clientes identificados</label>
+                            <input type="text" id="eyewear-popup-exit-logged-url" name="eyewear_popup_exit_logged_url" maxlength="400" inputmode="url" aria-describedby="eyewear-popup-exit-logged-url-help">
+                            <p class="editor-note" id="eyewear-popup-exit-logged-url-help">Use um caminho da loja começando por / ou um endereço HTTPS.</p>
+                        </div>
+                    </div>
+                </details>
+                <details class="editor-color-group">
+                    <summary>Aviso de idade</summary>
+                    <div class="editor-stack editor-split editor-split-equal">
+                        <div class="editor-field">
+                            <label for="eyewear-popup-age-enabled">Aviso informativo de idade</label>
+                            <select id="eyewear-popup-age-enabled" name="eyewear_popup_age_enabled" aria-describedby="eyewear-popup-age-enabled-help">
+                                <option value="off">Ocultar</option>
+                                <option value="on">Mostrar</option>
+                            </select>
+                            <p class="editor-note" id="eyewear-popup-age-enabled-help">A mensagem aparece uma vez por sessão da aba e pode ser fechada.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-popup-age-title">Título do aviso de idade</label>
+                            <input type="text" id="eyewear-popup-age-title" name="eyewear_popup_age_title" maxlength="95">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-popup-age-text">Texto do aviso de idade</label>
+                            <input type="text" id="eyewear-popup-age-text" name="eyewear_popup_age_text" maxlength="300">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-popup-age-continue">Botão de continuar</label>
+                            <input type="text" id="eyewear-popup-age-continue" name="eyewear_popup_age_continue" maxlength="45">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-popup-age-exit-label">Texto da opção de saída</label>
+                            <input type="text" id="eyewear-popup-age-exit-label" name="eyewear_popup_age_exit_label" maxlength="45">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-popup-age-exit-url">Destino da opção de saída</label>
+                            <input type="text" id="eyewear-popup-age-exit-url" name="eyewear_popup_age_exit_url" maxlength="400" inputmode="url" aria-describedby="eyewear-popup-age-exit-url-help">
+                            <p class="editor-note" id="eyewear-popup-age-exit-url-help">Use um caminho da loja começando por / ou um endereço HTTPS.</p>
+                        </div>
+                    </div>
+                </details>
+            </div>
+        </fieldset>
+    </div>
+
+    <div class="editor-panel" id="eyewear-panel-operation">
+        <fieldset class="editor-fields">
+            <legend>Operação do tema</legend>
+            <details class="editor-color-group" open>
+                <summary>Carregamento da página inicial</summary>
+                <p class="editor-note">O modo otimizado antecipa as fontes locais, adia a renderização de seções opcionais fora da área visível e pausa a rotação do banner enquanto ele estiver fora da tela. Em telas amplas, também reduz a animação editorial.</p>
+                <div class="editor-split editor-split-equal editor-stack">
+                    <div class="editor-field">
+                        <label for="eyewear-performance-mobile">Telas abaixo de 56 rem</label>
+                        <select id="eyewear-performance-mobile" name="eyewear_performance_mobile">
+                            <option value="off">Padrão</option>
+                            <option value="on">Otimizado</option>
+                        </select>
+                    </div>
+                    <div class="editor-field">
+                        <label for="eyewear-performance-desktop">Telas a partir de 56 rem</label>
+                        <select id="eyewear-performance-desktop" name="eyewear_performance_desktop">
+                            <option value="off">Padrão</option>
+                            <option value="on">Otimizado</option>
+                        </select>
+                    </div>
+                </div>
+            </details>
+            <details class="editor-color-group">
+                <summary>Aviso na página inicial</summary>
+                <p class="editor-note">Exibe uma mensagem de lançamento ou manutenção na home. A loja continua disponível para navegação e compra.</p>
+                <div class="editor-split editor-split-equal editor-stack">
+                    <div class="editor-field">
+                        <label for="eyewear-operation-notice">Exibição do aviso</label>
+                        <select id="eyewear-operation-notice" name="eyewear_operation_notice">
+                            <option value="off">Ocultar</option>
+                            <option value="launch">Lançamento</option>
+                            <option value="maintenance">Manutenção informativa</option>
+                        </select>
+                    </div>
+                    <div class="editor-field">
+                        <label for="eyewear-operation-brand">Marca</label>
+                        <input type="text" id="eyewear-operation-brand" name="eyewear_operation_brand" maxlength="80">
+                    </div>
+                    <div class="editor-field">
+                        <label for="eyewear-operation-title">Título</label>
+                        <input type="text" id="eyewear-operation-title" name="eyewear_operation_title" maxlength="95">
+                    </div>
+                    <div class="editor-field">
+                        <label for="eyewear-operation-text">Mensagem</label>
+                        <input type="text" id="eyewear-operation-text" name="eyewear_operation_text" maxlength="250">
+                    </div>
+                    <div class="editor-field">
+                        <label for="eyewear-operation-deadline">Data e hora da contagem</label>
+                        <input type="text" id="eyewear-operation-deadline" name="eyewear_operation_deadline" maxlength="16" placeholder="2027-05-22 14:30" aria-describedby="eyewear-operation-deadline-help">
+                        <p class="editor-note" id="eyewear-operation-deadline-help">Use AAAA-MM-DD HH:MM, no horário de Brasília (UTC−3). O aviso permanece após o prazo.</p>
+                    </div>
+                    <div class="editor-field">
+                        <label for="eyewear-operation-bg">Cor de fundo do aviso</label>
+                        <input type="text" id="eyewear-operation-bg" name="eyewear_color_operation_bg" maxlength="7" placeholder="#FAF6F7">
+                    </div>
+                    <div class="editor-field">
+                        <label for="eyewear-operation-ink">Cor do texto do aviso</label>
+                        <input type="text" id="eyewear-operation-ink" name="eyewear_color_operation_text" maxlength="7" placeholder="#241A20">
+                    </div>
+                </div>
+            </details>
+        </fieldset>
+        <section class="editor-portability editor-stack" data-portability aria-labelledby="eyewear-portability-title" hidden>
+            <h3 id="eyewear-portability-title">Backup e restauração</h3>
+            <p class="editor-note">Baixe os valores atuais dos campos, inclusive edições ainda abertas. O JSON contém textos, URLs, seleções e cores deste tema. Imagens e banners são tratados pela Tray.</p>
+            <div class="editor-portability-actions">
+                <button type="button" data-backup-download>Baixar configurações</button>
+                <button type="button" data-backup-open>Selecionar backup JSON</button>
+                <button type="button" data-backup-undo hidden>Desfazer restauração</button>
+            </div>
+            <p class="editor-note" data-backup-status role="status"></p>
+            <div class="editor-portability-review editor-stack" data-backup-review hidden>
+                <h4 tabindex="-1" data-backup-heading>Revisar alterações</h4>
+                <p class="editor-note">Confira os valores. Depois de aplicar, use Salvar na barra da Tray para gravar as alterações.</p>
+                <ul data-backup-changes></ul>
+                <div class="editor-portability-actions">
+                    <button type="button" data-backup-apply>Aplicar ao formulário</button>
+                    <button type="button" data-backup-cancel>Cancelar</button>
+                </div>
+            </div>
+        </section>
     </div>
 
     <div class="editor-panel" id="eyewear-panel-help">
@@ -398,42 +2211,108 @@
         selectTab(0);
         navigation.hidden = false;
 
-        var logo = editor.querySelector('#eyewear-logo-settings');
-        var logoPreview = editor.querySelector('[data-logo-preview]');
-        var logoPlaceholder = logoPreview.querySelector('[data-logo-placeholder]');
-        var previewUrl = '';
-        var previewImage = document.createElement('img');
-        previewImage.alt = 'Logo selecionada';
-        previewImage.hidden = true;
-        logoPlaceholder.after(previewImage);
+        editor.querySelectorAll('[data-logo-control]').forEach(function (control) {
+            var logo = control.querySelector('input[type="file"]');
+            var preview = control.querySelector('[data-logo-preview]');
+            var placeholder = preview.querySelector('[data-logo-placeholder]');
+            var previewUrl = '';
+            var image = document.createElement('img');
+            image.alt = logo.id === 'eyewear-footer-logo' ? 'Logo do rodapé selecionada' : 'Logo selecionada';
+            image.hidden = true;
+            placeholder.after(image);
 
-        function updateLogo() {
-            if (previewUrl) URL.revokeObjectURL(previewUrl);
-            previewUrl = '';
-            previewImage.removeAttribute('src');
-            previewImage.hidden = true;
-            logoPlaceholder.hidden = false;
-            logoPlaceholder.textContent = 'Selecione uma imagem';
+            function updateLogo() {
+                if (previewUrl) URL.revokeObjectURL(previewUrl);
+                previewUrl = '';
+                image.removeAttribute('src');
+                image.hidden = true;
+                placeholder.hidden = false;
+                placeholder.textContent = 'Selecione uma imagem';
 
-            var file = logo.files[0];
-            if (!file) return;
-            if (file.type !== 'image/png' && file.type !== 'image/jpeg') {
-                logoPlaceholder.textContent = 'A prévia aceita PNG ou JPEG';
-                return;
+                var file = logo.files[0];
+                if (!file) return;
+                if (file.type !== 'image/png' && file.type !== 'image/jpeg') {
+                    placeholder.textContent = 'A prévia aceita PNG ou JPEG';
+                    return;
+                }
+                previewUrl = URL.createObjectURL(file);
+                image.src = previewUrl;
             }
-            previewUrl = URL.createObjectURL(file);
-            previewImage.src = previewUrl;
+
+            image.addEventListener('load', function () {
+                image.hidden = false;
+                placeholder.hidden = true;
+            });
+            image.addEventListener('error', function () {
+                if (previewUrl) placeholder.textContent = 'Não foi possível exibir esta imagem';
+            });
+            logo.addEventListener('change', updateLogo);
+            if (logo.form) logo.form.addEventListener('reset', function () { window.setTimeout(updateLogo, 0); });
+            preview.hidden = false;
+        });
+
+        var colorPanel = editor.querySelector('.editor-color-settings');
+        var colorGroups = colorPanel.querySelectorAll('[data-color-group]');
+        var colorFields = colorPanel.querySelectorAll('[data-color]');
+
+        function luminance(cssColor) {
+            var channels = cssColor.match(/[0-9.]+/g).slice(0, 3).map(function (value) {
+                var color = Number(value) / 255;
+                return color <= .04045 ? color / 12.92 : Math.pow((color + .055) / 1.055, 2.4);
+            });
+            return .2126 * channels[0] + .7152 * channels[1] + .0722 * channels[2];
         }
 
-        previewImage.addEventListener('load', function () {
-            previewImage.hidden = false;
-            logoPlaceholder.hidden = true;
+        function hasLowContrast(element) {
+            var style = getComputedStyle(element);
+            var foreground = luminance(style.color);
+            var background = luminance(style.backgroundColor);
+            return (Math.max(foreground, background) + .05) / (Math.min(foreground, background) + .05) < 4.5;
+        }
+
+        function updateColorPreview() {
+            colorFields.forEach(function (field) {
+                var color = field.value.trim();
+                var isHex = /^#[0-9a-f]{6}$/i.test(color);
+                var property = '--sw-' + field.dataset.color;
+                if (isHex) colorPanel.style.setProperty(property, color);
+                else colorPanel.style.removeProperty(property);
+                if (color && !isHex) field.setAttribute('aria-invalid', 'true');
+                else field.removeAttribute('aria-invalid');
+            });
+            colorGroups.forEach(function (group) {
+                if (!group.open) return;
+                var status = group.querySelector('[data-color-status]');
+                var message = group.querySelector('[aria-invalid="true"]') ? 'Use HEX com seis dígitos nos campos marcados.' : '';
+                if (!message && Array.from(group.querySelectorAll('.editor-color-sample')).some(hasLowContrast)) {
+                    message = 'Uma das amostras tem contraste abaixo de 4,5:1.';
+                }
+                if (status.textContent !== message) status.textContent = message;
+                status.hidden = !message;
+            });
+        }
+
+        colorGroups.forEach(function (group) {
+            var reset = group.querySelector('[data-reset-colors]');
+            reset.hidden = false;
+            group.addEventListener('toggle', updateColorPreview);
+            reset.addEventListener('click', function () {
+                group.querySelectorAll('[data-color]').forEach(function (field) {
+                    if (field.value === '') return;
+                    field.value = '';
+                    field.dispatchEvent(new Event('change', { bubbles: true }));
+                });
+                updateColorPreview();
+            });
         });
-        previewImage.addEventListener('error', function () {
-            logoPlaceholder.textContent = 'Não foi possível exibir esta imagem';
+        colorPanel.addEventListener('input', updateColorPreview);
+        colorPanel.addEventListener('change', updateColorPreview);
+        colorPanel.addEventListener('focusin', updateColorPreview);
+        window.addEventListener('load', updateColorPreview, { once: true });
+        if (colorFields[0].form) colorFields[0].form.addEventListener('reset', function () {
+            window.setTimeout(updateColorPreview, 0);
         });
-        logo.addEventListener('change', updateLogo);
-        logoPreview.hidden = false;
+        updateColorPreview();
 
         function bindLink(fieldId, linkId, studioFieldId) {
             var field = editor.querySelector('#' + fieldId);
@@ -471,10 +2350,183 @@
         bindLink('eyewear-manual-settings', 'doc-link', 'theme-docs-url');
         bindLink('eyewear-support-settings', 'eyewear-support-link');
 
-        if (logo.form) {
-            logo.form.addEventListener('reset', function () {
-                window.setTimeout(updateLogo, 0);
-            });
+        const portability = editor.querySelector('[data-portability]');
+        const form = editor.closest('form');
+        const status = portability.querySelector('[data-backup-status]');
+        const review = portability.querySelector('[data-backup-review]');
+        const changes = portability.querySelector('[data-backup-changes]');
+        const heading = portability.querySelector('[data-backup-heading]');
+        const open = portability.querySelector('[data-backup-open]');
+        const undo = portability.querySelector('[data-backup-undo]');
+        const format = 'tray-eyewear-settings';
+        const maxBytes = 256 * 1024;
+        const fields = new Map();
+        editor.querySelectorAll('input[type="text"][name^="eyewear_"], select[name^="eyewear_"]').forEach((field) => {
+            fields.set(field.name, field);
+        });
+        let staged = [];
+        let applied = [];
+        let readVersion = 0;
+
+        function label(field) {
+            const panel = field.closest('[role="tabpanel"]');
+            const tab = document.getElementById(panel?.getAttribute('aria-labelledby'));
+            const group = field.closest('details')?.querySelector(':scope > summary');
+            return [field.labels[0]?.textContent.trim() || field.name, tab?.textContent.trim(), group?.textContent.trim()]
+                .filter(Boolean).join(' · ');
         }
+
+        function displayValue(field, value) {
+            if (field.tagName === 'SELECT') {
+                return [...field.options].find((option) => option.value === value)?.textContent.trim() || value;
+            }
+            return value || '(vazio)';
+        }
+
+        function clearReview() {
+            staged = [];
+            changes.replaceChildren();
+            review.hidden = true;
+        }
+
+        function notifyFields(items, key) {
+            items.forEach((item) => { item.field.value = item[key]; });
+            items.forEach(({field}) => { field.dispatchEvent(new Event('change', {bubbles: true})); });
+        }
+
+        function validateValue(field, value) {
+            if (typeof value !== 'string' || /[\x00-\x1f\x7f]/.test(value)) return false;
+            if (field.tagName === 'SELECT') {
+                return [...field.options].some((option) => option.value === value && !option.disabled);
+            }
+            if (value.length > (field.maxLength >= 0 ? field.maxLength : 2048)) return false;
+            return !field.required || Boolean(value.trim());
+        }
+
+        function stageBackup(backup) {
+            if (!backup || backup.format !== format || backup.version !== 1 ||
+                !backup.settings || typeof backup.settings !== 'object' || Array.isArray(backup.settings) ||
+                Object.keys(backup).length !== 3) {
+                throw new Error('O arquivo precisa ser um backup versão 1 deste tema.');
+            }
+            const items = Object.entries(backup.settings).map(([name, value]) => {
+                const field = fields.get(name);
+                if (!field) throw new Error('O backup contém um campo que esta versão do tema não reconhece.');
+                if (field.matches(':disabled') || !validateValue(field, value)) {
+                    throw new Error('Revise o valor do campo ' + label(field) + ' no backup.');
+                }
+                return {field, previous: field.value, next: value};
+            });
+            staged = items.filter((item) => item.previous !== item.next);
+            if (!staged.length) {
+                status.textContent = 'O backup não altera os campos atuais.';
+                return;
+            }
+
+            for (const item of staged) {
+                const entry = document.createElement('li');
+                const name = document.createElement('strong');
+                name.textContent = label(item.field) + ' ';
+                entry.append(name, displayValue(item.field, item.previous) + ' → ' + displayValue(item.field, item.next));
+                changes.append(entry);
+            }
+            status.textContent = staged.length + ' campo(s) para revisar.';
+            review.hidden = false;
+            heading.focus();
+        }
+
+        portability.querySelector('[data-backup-download]').addEventListener('click', () => {
+            const entries = [...fields].filter(([, field]) => !field.matches(':disabled'));
+            const invalid = entries.find(([, field]) => !validateValue(field, field.value));
+            if (invalid) {
+                status.textContent = 'Confira o campo ' + label(invalid[1]) + ' antes de baixar.';
+                return;
+            }
+            const settings = Object.fromEntries(entries.map(([name, field]) => [name, field.value]));
+            const file = new Blob([JSON.stringify({format, version: 1, settings}, null, 2) + '\n'], {type: 'application/json'});
+            if (file.size > maxBytes) {
+                status.textContent = 'A exportação excedeu o limite de 256 KB.';
+                return;
+            }
+            const url = URL.createObjectURL(file);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'configuracoes-tema-oculos.json';
+            portability.append(link);
+            link.click();
+            link.remove();
+            window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+            status.textContent = 'Backup preparado para download.';
+        });
+
+        open.addEventListener('click', () => {
+            const version = ++readVersion;
+            const picker = document.createElement('input');
+            picker.type = 'file';
+            picker.accept = '.json,application/json';
+            picker.addEventListener('change', async () => {
+                const file = picker.files[0];
+                if (!file || version !== readVersion) return;
+                clearReview();
+                if (file.size > maxBytes) {
+                    status.textContent = 'Selecione um JSON de até 256 KB.';
+                    return;
+                }
+                status.textContent = 'Lendo backup.';
+                try {
+                    const content = await file.text();
+                    if (version !== readVersion) return;
+                    stageBackup(JSON.parse(content));
+                } catch (error) {
+                    if (version !== readVersion) return;
+                    status.textContent = error instanceof SyntaxError ? 'O arquivo não contém JSON válido.' : error.message;
+                }
+            }, {once: true});
+            picker.click();
+        });
+
+        portability.querySelector('[data-backup-apply]').addEventListener('click', () => {
+            if (!staged.length) return;
+            if (staged.some(({field, previous}) => !editor.contains(field) || field.matches(':disabled') || field.value !== previous)) {
+                clearReview();
+                status.textContent = 'Os campos mudaram desde a revisão. Selecione o backup novamente.';
+                open.focus();
+                return;
+            }
+            applied = staged;
+            notifyFields(applied, 'next');
+            clearReview();
+            undo.hidden = false;
+            status.textContent = 'Valores aplicados ao formulário. Use Salvar na Tray para gravar.';
+            undo.focus();
+        });
+
+        portability.querySelector('[data-backup-cancel]').addEventListener('click', () => {
+            clearReview();
+            status.textContent = 'Restauração cancelada.';
+            open.focus();
+        });
+
+        undo.addEventListener('click', () => {
+            const unchanged = applied.filter(({field, next}) => editor.contains(field) && !field.matches(':disabled') && field.value === next);
+            notifyFields(unchanged, 'previous');
+            clearReview();
+            status.textContent = unchanged.length === applied.length
+                ? 'Valores anteriores recuperados no formulário.'
+                : 'Valores anteriores recuperados nos campos sem edições posteriores.';
+            applied = [];
+            undo.hidden = true;
+            open.focus();
+        });
+
+        form?.addEventListener('reset', () => {
+            readVersion++;
+            clearReview();
+            applied = [];
+            undo.hidden = true;
+            status.textContent = '';
+        });
+        portability.hidden = false;
+
     }());
 </script>

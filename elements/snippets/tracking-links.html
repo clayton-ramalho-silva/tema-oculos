@@ -1,0 +1,34 @@
+{% import 'elements/snippets/navigation-urls.html' as urls %}
+{% set trackingMode = settings.eyewear_tracking_mode|default('native') %}
+{% set nativeTracking = links.orders_tracking|default(links.orders|default('')) %}
+{% set providers = [] %}
+{% if trackingMode == 'providers' %}
+    {% for slot in 1..3 %}
+        {% set prefix = 'eyewear_tracking_provider_' ~ slot ~ '_' %}
+        {% set name = settings[prefix ~ 'name']|default('')|trim %}
+        {% set url = urls.destination(settings[prefix ~ 'url']|default(''), true)|trim %}
+        {% if name and url %}
+            {% set providers = providers|merge([{'name': name, 'url': url, 'help': settings[prefix ~ 'help']|default('')|trim}]) %}
+        {% endif %}
+    {% endfor %}
+{% endif %}
+{% if trackingMode != 'off' %}
+    {% if providers %}
+        <li class="eyewear-tracking">
+            <details>
+                <summary>Rastrear pedido</summary>
+                <ul class="eyewear-tracking-options">
+                    {% if nativeTracking %}<li><a href="{{ nativeTracking|e }}">Consultar pedido na loja</a></li>{% endif %}
+                    {% for provider in providers %}
+                        <li>
+                            <a href="{{ provider.url|e }}" rel="noopener noreferrer">{{ provider.name|e }}</a>
+                            {% if provider.help %}<p>{{ provider.help|e }}</p>{% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            </details>
+        </li>
+    {% elseif nativeTracking %}
+        <li><a href="{{ nativeTracking|e }}">Rastrear pedido</a></li>
+    {% endif %}
+{% endif %}
