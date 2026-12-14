@@ -6,7 +6,6 @@
     for (const carousel of document.querySelectorAll('[data-home-carousel]')) {
         const slides = [...carousel.querySelectorAll('.eyewear-home-slide')];
         const controls = carousel.querySelector('[data-carousel-controls]');
-        const pages = [...controls.querySelectorAll('[data-carousel-slide]')];
         const status = carousel.querySelector('[data-carousel-status]');
         const toggle = controls.querySelector('[data-carousel-toggle]');
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -20,10 +19,6 @@
         function showSlide(index, announce = true) {
             current = (index + slides.length) % slides.length;
             slides.forEach((slide, position) => { slide.hidden = position !== current; });
-            pages.forEach((page, position) => {
-                if (position === current) page.setAttribute('aria-current', 'true');
-                else page.removeAttribute('aria-current');
-            });
             if (announce) {
                 const label = slides[current].querySelector('img').alt;
                 status.textContent = `Campanha ${current + 1} de ${slides.length}${label ? `: ${label}` : ''}`;
@@ -55,8 +50,7 @@
                 return;
             }
 
-            const { carouselSlide, carouselStep } = button.dataset;
-            showSlide(carouselSlide === undefined ? current + Number(carouselStep) : Number(carouselSlide));
+            showSlide(current + Number(button.dataset.carouselStep));
         });
 
         controls.addEventListener('keydown', (event) => {
@@ -64,7 +58,6 @@
             if (!step) return;
             event.preventDefault();
             showSlide(current + step);
-            pages[current].focus();
         });
 
         showSlide(0, false);
