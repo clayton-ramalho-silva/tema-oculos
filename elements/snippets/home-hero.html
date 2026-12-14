@@ -1,51 +1,42 @@
+{% import 'elements/snippets/navigation-urls.html' as urls %}
 {% set carouselAuto = settings.eyewear_hero_motion|default('manual') == 'auto' %}
 {% set pauseOnHover = settings.eyewear_hero_pause_on_hover|default('on') != 'off' %}
-{% set desktopBanner = banners.home|default({}) %}
-{% set mobileBanner = banners.mobile|default({}) %}
-{% set desktopSlides = desktopBanner.slides|default([]) %}
-{% set mobileSlides = mobileBanner.slides|default([]) %}
-{% if not desktopSlides and desktopBanner.src|default('') %}
-    {% set desktopSlides = [{
-        'image': desktopBanner.src, 'link': desktopBanner.tracked_link|default(desktopBanner.link|default('')),
-        'label': desktopBanner.alt|default(''), 'target': desktopBanner.target|default(''),
-        'width': desktopBanner.width|default(0), 'height': desktopBanner.height|default(0)
-    }] %}
-{% endif %}
-{% if not mobileSlides and mobileBanner.src|default('') %}
-    {% set mobileSlides = [{
-        'image': mobileBanner.src, 'link': mobileBanner.tracked_link|default(mobileBanner.link|default('')),
-        'label': mobileBanner.alt|default(''), 'target': mobileBanner.target|default(''),
-        'width': mobileBanner.width|default(0), 'height': mobileBanner.height|default(0)
-    }] %}
-{% endif %}
-{% set desktopImages = [] %}
-{% for slide in desktopSlides %}
-    {% if slide.image|default('') %}{% set desktopImages = desktopImages|merge([slide]) %}{% endif %}
-{% endfor %}
-{% set mobileImages = [] %}
-{% for slide in mobileSlides %}
-    {% if slide.image|default('') %}{% set mobileImages = mobileImages|merge([slide]) %}{% endif %}
+{% set interval = settings.eyewear_hero_interval|default('6') %}
+{% set slidesByDevice = {} %}
+
+{% for device in ['desktop', 'mobile'] %}
+    {% set slidesByPosition = {} %}
+    {% for slot in 1..6 %}
+        {% set key = 'eyewear_hero_' ~ device ~ '_' ~ slot ~ '_' %}
+        {% set image = settings[key ~ 'image']|default('')|trim %}
+        {% if settings[key ~ 'status']|default('on') != 'off' and image matches '~^/?img/(?:[a-z0-9_-]+/)*[a-z0-9_-]+(?:[.][a-z0-9_-]+)*[.](?:png|jpe?g)$~i' %}
+            {% set position = settings[key ~ 'order']|default(slot) %}
+            {% set positionKey = 'position-' ~ (position in 1..6 ? position : slot) %}
+            {% set slidesAtPosition = slidesByPosition[positionKey]|default([])|merge([{
+                'image': asset(image),
+                'link': urls.destination(settings[key ~ 'url']|default(''), false)|trim,
+                'label': settings[key ~ 'alt']|default('')|trim
+            }]) %}
+            {% set slidesByPosition = slidesByPosition|merge({(positionKey): slidesAtPosition}) %}
+        {% endif %}
+    {% endfor %}
+    {% set slides = [] %}
+    {% for position in 1..6 %}
+        {% set slides = slides|merge(slidesByPosition['position-' ~ position]|default([])) %}
+    {% endfor %}
+    {% set slidesByDevice = slidesByDevice|merge({(device): slides}) %}
 {% endfor %}
 
-{% set primaryNative = banner.home|default('') %}
-{% set mobileNative = banner.mobile|default('') %}
-{% set useMobile = utils.is_mobile|default(false) %}
-{% set selectedNative = useMobile ? mobileNative|default(primaryNative) : primaryNative|default(mobileNative) %}
-{% set useNative = useMobile ? (mobileNative and not mobileImages) : (primaryNative and not desktopImages) %}
-
-{% if selectedNative and (useNative or (not desktopImages and not mobileImages)) %}
-    <section class="eyewear-hero eyewear-hero-native" aria-label="Destaques da loja">
-        <h1 class="eyewear-visually-hidden">{{ store.name|e }}</h1>
-        {{ selectedNative }}
-    </section>
-{% elseif desktopImages or mobileImages %}
+{% set desktopSlides = slidesByDevice.desktop %}
+{% set mobileSlides = slidesByDevice.mobile %}
+{% if desktopSlides or mobileSlides %}
     <div class="eyewear-hero">
         <h1 class="eyewear-visually-hidden">{{ store.name|e }}</h1>
-        {% if desktopImages and mobileImages %}
-            {% element 'snippets/home-carousel' {'slides': desktopImages, 'variant': 'desktop', 'media': '(min-width: 56rem)', 'interval': desktopBanner.interval|default(6)} %}
-            {% element 'snippets/home-carousel' {'slides': mobileImages, 'variant': 'mobile', 'media': 'not all and (min-width: 56rem)', 'interval': mobileBanner.interval|default(6)} %}
+        {% if desktopSlides and mobileSlides %}
+            {% element 'snippets/home-carousel' {'slides': desktopSlides, 'variant': 'desktop', 'media': '(min-width: 56rem)', 'interval': interval} %}
+            {% element 'snippets/home-carousel' {'slides': mobileSlides, 'variant': 'mobile', 'media': 'not all and (min-width: 56rem)', 'interval': interval} %}
         {% else %}
-            {% element 'snippets/home-carousel' {'slides': desktopImages|default(mobileImages), 'variant': 'all', 'media': '', 'interval': desktopImages ? desktopBanner.interval|default(6) : mobileBanner.interval|default(6)} %}
+            {% element 'snippets/home-carousel' {'slides': desktopSlides|default(mobileSlides), 'variant': 'all', 'media': '', 'interval': interval} %}
         {% endif %}
     </div>
 {% else %}
