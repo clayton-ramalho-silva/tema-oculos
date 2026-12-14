@@ -1,12 +1,12 @@
 {% set searchTerm = search.word|default('')|trim %}
 {% set searchAction = links.search|split('?')|first %}
 {% set searchReset = searchAction ~ '?loja=' ~ (store.id|url_encode) %}
-{% if searchTerm %}
+{% if searchTerm is not empty %}
     {% set searchReset = searchReset ~ '&palavra_busca=' ~ (searchTerm|url_encode) %}
 {% endif %}
 
 {% element 'snippets/product-listing' {
-    'listingTitle': searchTerm ? 'Resultados para “' ~ searchTerm ~ '”' : 'Busca',
+    'listingTitle': 'Busca',
     'listingDescription': '',
     'listingBanner': '',
     'listingCategoryId': '',

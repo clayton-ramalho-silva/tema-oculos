@@ -15,7 +15,7 @@
     {% element 'snippets/breadcrumb' {'currentLabel': product.name, 'currentUrl': product.link|default('')} %}
 
     <div class="eyewear-pdp-overview">
-        {% element 'snippets/product-gallery' %}
+        {% include 'elements/snippets/product-gallery.html' ignore missing %}
 
         <section class="eyewear-pdp-info{% if settings.eyewear_pdp_layout|default('start') == 'center' %} eyewear-pdp-info--center{% endif %}" aria-labelledby="product-title">
             {% if reference or product.new|default(false) or product.featured|default(false) or product.free_shipping|default(false) or extraBadge %}
@@ -57,7 +57,7 @@
         {% endif %}
     {% endif %}
 
-    {% element 'snippets/product-details' {'reviewsEnabled': reviewsEnabled, 'reviewCount': reviewCount, 'reference': reference} %}
+    {% include 'elements/snippets/product-details.html' ignore missing %}
 
     {% set related = [] %}
     {% for item in settings.eyewear_pdp_related|default('native') != 'off' ? product.related_products|default([]) : [] %}

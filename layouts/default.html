@@ -53,7 +53,7 @@
     {% element 'snippets/messages' %}
     {% element 'header' %}
 
-    <main id="conteudo" class="eyewear-main" tabindex="-1">
+    <main id="conteudo" class="eyewear-main{% if pages.current == 'company' %} eyewear-main--company{% endif %}" tabindex="-1">
         {{ content_for_layout }}
     </main>
 

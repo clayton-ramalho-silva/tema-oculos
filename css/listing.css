@@ -1,7 +1,7 @@
 .eyewear-listing {
     display: grid;
-    gap: var(--eye-gap-md);
-    padding-block: var(--eye-gap-lg) var(--eye-section);
+    gap: clamp(.875rem, 2vw, 1.5rem);
+    padding-block: clamp(1rem, 2.6vw, 2rem) var(--eye-section);
     min-inline-size: 0;
 }
 
@@ -129,6 +129,7 @@
     justify-content: space-between;
     gap: var(--eye-gap-xs) var(--eye-gap-md);
     padding: var(--eye-gap-sm) var(--eye-gap-md);
+    font-variant-numeric: tabular-nums;
 }
 
 .eyewear-listing-toolbar p { margin: 0; color: var(--eye-muted); font-size: .8125rem; }
@@ -156,7 +157,7 @@
 .eyewear-listing-filters {
     grid-area: filters;
     display: grid;
-    gap: var(--eye-gap-lg);
+    gap: var(--eye-gap-md);
     padding: var(--eye-gap-md);
 }
 
@@ -175,9 +176,6 @@
 }
 
 .eyewear-listing-item { min-inline-size: 0; display: grid; grid-template-rows: 1fr auto; gap: var(--eye-gap-sm); }
-.eyewear-listing-item .eyewear-product-card { grid-template-rows: auto 1fr; }
-.eyewear-listing-item .eyewear-product-info { display: flex; flex-direction: column; gap: var(--eye-gap-xs); }
-.eyewear-listing-item .eyewear-product-action { margin-block-start: auto; }
 .eyewear-listing-compare a {
     display: inline-flex;
     align-items: center;
@@ -231,14 +229,12 @@
 }
 
 @media (min-width: 56rem) {
-    .eyewear-listing { gap: var(--eye-gap-lg); }
     .eyewear-listing-layout--filterable {
-        grid-template-columns: minmax(13rem, 1fr) minmax(0, 3fr);
+        grid-template-columns: clamp(13rem, 21vw, 16rem) minmax(0, 1fr);
         grid-template-rows: auto 1fr;
         grid-template-areas: "filters toolbar" "filters results";
         gap: var(--eye-gap-md) var(--eye-gap-lg);
     }
-    .eyewear-listing-filters { padding: var(--eye-gap-lg); }
     .eyewear-listing-filter-toggle { display: none; }
 }
 
@@ -262,4 +258,186 @@
     inline-size: 100%;
     max-block-size: 16rem;
 }
-.eyewear-listing-products--rows .eyewear-product-info { padding: var(--eye-gap-sm); }
+.eyewear-listing-products--rows .eyewear-product-info { align-self: stretch; padding: var(--eye-gap-sm); }
+
+.eyewear-listing--category .eyewear-listing-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: var(--eye-gap-xs) var(--eye-gap-md);
+    padding-block-end: var(--eye-gap-md);
+}
+
+.eyewear-listing--category .eyewear-listing-heading-copy { display: contents; }
+.eyewear-listing--category h1 {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: clamp(1.75rem, 4.5vw, 2.875rem);
+    text-wrap: balance;
+}
+
+.eyewear-listing--category .eyewear-listing-total {
+    grid-column: 2;
+    grid-row: 1;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+}
+
+.eyewear-listing--category .eyewear-listing-description {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--eye-muted);
+    text-wrap: pretty;
+}
+
+.eyewear-listing--category .eyewear-listing-banner { overflow-wrap: anywhere; }
+.eyewear-listing-active-count {
+    display: block;
+    margin-block-start: .15rem;
+    color: var(--eye-primary);
+    font-weight: 700;
+}
+
+.eyewear-listing-filter-toggle:not([hidden]) {
+    align-items: center;
+    justify-content: center;
+    gap: var(--eye-gap-xs);
+}
+
+.eyewear-listing-filter-toggle[aria-expanded="true"] {
+    border-color: var(--eye-inverse);
+    background: var(--eye-inverse);
+    color: white;
+}
+
+.eyewear-listing-filter-icon {
+    flex: none;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+}
+
+.eyewear-listing-filters input:checked + label {
+    color: var(--eye-primary);
+    font-weight: 700;
+}
+
+.eyewear-listing-clear, .eyewear-listing-compare-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+}
+
+.eyewear-listing--search h1 { max-inline-size: 32ch; text-wrap: pretty; }
+.eyewear-listing-search-prefix {
+    display: block;
+    margin-block-end: var(--eye-gap-xs);
+    color: var(--eye-muted);
+    font: 700 .875rem/1.4 var(--eye-body);
+    letter-spacing: normal;
+}
+
+.eyewear-listing--search .eyewear-listing-total {
+    padding: .35rem .75rem;
+    border: 1px solid var(--eye-border);
+    border-radius: var(--eye-pill);
+    background: var(--eye-panel);
+    font-variant-numeric: tabular-nums;
+}
+
+.eyewear-listing-empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: var(--eye-gap-sm) var(--eye-gap-md);
+}
+
+.eyewear-listing-search-retry {
+    padding: clamp(1rem, 4vw, 2.5rem);
+    text-align: start;
+}
+
+.eyewear-listing-search-retry h2 { margin: 0 0 var(--eye-gap-sm); font: 800 clamp(1.375rem, 3vw, 1.75rem)/1.25 var(--eye-display); }
+.eyewear-listing-search-retry p { max-inline-size: 60ch; }
+.eyewear-listing-search-retry-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--eye-gap-xs) var(--eye-gap-sm);
+    max-inline-size: 36rem;
+    margin-block-end: var(--eye-gap-sm);
+}
+
+.eyewear-listing-search-retry-form label { grid-column: 1 / -1; font-weight: 700; }
+.eyewear-listing-search-retry-form input[type="search"] {
+    box-sizing: border-box;
+    min-inline-size: 0;
+    padding: .45rem .75rem;
+    border: 1px solid var(--eye-field-border);
+    border-radius: var(--eye-pill);
+    background: var(--eye-panel);
+    color: var(--eye-ink);
+    font: inherit;
+}
+
+.eyewear-listing-search-categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--eye-gap-lg);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-wrap: anywhere;
+}
+
+@media (width < 38rem) {
+    .eyewear-listing-toolbar {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        padding: var(--eye-gap-sm);
+    }
+
+    .eyewear-listing-tools { display: contents; }
+    .eyewear-listing-filter-toggle { display: inline-flex; grid-column: 2; grid-row: 1; }
+    .eyewear-listing-sort { grid-column: 1 / -1; }
+    .eyewear-listing-shapes { gap: var(--eye-gap-xs) var(--eye-gap-sm); }
+    .eyewear-filter-group--chips { inline-size: 100%; }
+
+    .eyewear-filter-group--chips ul {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding: .375rem;
+    }
+
+    .eyewear-filter-group--chips li { position: relative; flex: none; max-inline-size: 100%; }
+    .eyewear-filter-group--chips input { inset-inline-start: var(--eye-gap-xs); }
+    .eyewear-listing-filters label { min-block-size: 2.5rem; }
+}
+
+@media (min-width: 38rem) {
+    .eyewear-listing-layout--filters-above .eyewear-listing-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .eyewear-listing-layout--filters-above .eyewear-listing-filters > :is(h2, button) {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (min-width: 56rem) {
+    .eyewear-listing-layout--filters-above .eyewear-listing-filters {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .eyewear-listing-products:not(.eyewear-listing-products--rows) .eyewear-product-info > h3 {
+        min-block-size: 2lh;
+    }
+}
+
+@media (min-width: 70rem) {
+    .eyewear-listing-products:not(.eyewear-listing-products--rows) .eyewear-product-info > h3 {
+        min-block-size: 3lh;
+    }
+}

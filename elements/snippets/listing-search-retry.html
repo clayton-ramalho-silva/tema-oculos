@@ -1,0 +1,27 @@
+<section class="eyewear-listing-empty eyewear-listing-search-retry" aria-labelledby="listing-search-retry-title">
+    <h2 id="listing-search-retry-title">{{ listingSearchTerm is not empty ? 'Nenhum produto encontrado' : 'O que você procura?' }}</h2>
+    <p>{% if listingSearchTerm is not empty %}Tente um termo mais curto ou busque por nome, marca ou código do produto.{% else %}Busque por nome, marca ou código do produto.{% endif %}</p>
+    <form class="eyewear-listing-search-retry-form"{% if listingFormAction %} action="{{ listingFormAction|e }}"{% endif %} method="get" role="search" aria-label="Nova busca">
+        <input type="hidden" name="loja" value="{{ store.id|e }}">
+        <label for="listing-search-term">Termo de busca</label>
+        <input id="listing-search-term" type="search" name="palavra_busca" value="{{ listingSearchTerm|e }}" required>
+        <button type="submit" class="eyewear-button">Buscar</button>
+    </form>
+    {% set categoryLinks = [] %}
+    {% for department in categories|default([]) %}
+        {% if department.name|default('') and department.link|default('') and categoryLinks|length < 4 %}
+            {% set categoryLinks = categoryLinks|merge([department]) %}
+        {% endif %}
+    {% endfor %}
+    {% if categoryLinks %}
+        <nav aria-label="Explorar categorias">
+            <ul class="eyewear-listing-search-categories">
+                {% for department in categoryLinks %}
+                    <li><a class="eyewear-listing-clear" href="{{ department.link|e }}">{{ department.name|e }}</a></li>
+                {% endfor %}
+            </ul>
+        </nav>
+    {% elseif links.map|default('') %}
+        <a class="eyewear-listing-clear" href="{{ links.map|e }}">Explorar categorias</a>
+    {% endif %}
+</section>

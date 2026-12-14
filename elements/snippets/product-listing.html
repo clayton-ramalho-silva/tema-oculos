@@ -2,6 +2,7 @@
 {% set active = filtered_options|default({}) %}
 {% set facetGroups = [] %}
 {% set shapeGroups = [] %}
+{% set colorGroups = [] %}
 {% set shapeLabels = ['formato', 'formato da armação', 'formato de armação', 'formato dos óculos', 'formato do óculos'] %}
 {% set knownChoices = {} %}
 {% set selectedPrices = [] %}
@@ -77,6 +78,8 @@
         {% set group = {'title': property.key, 'choices': choices} %}
         {% if property.key|lower|trim in shapeLabels %}
             {% set shapeGroups = shapeGroups|merge([group]) %}
+        {% elseif not listingIsSearch and property.key|lower|trim in ['cor', 'cores', 'cor da armação', 'cor da lente'] %}
+            {% set colorGroups = colorGroups|merge([group]) %}
         {% else %}
             {% set facetGroups = facetGroups|merge([group]) %}
         {% endif %}
@@ -87,11 +90,11 @@
     'categories': active.categories|default([]), 'brands': active.brand|default([]),
     'availability': active.availability|default([]), 'prices': selectedPrices
 }) %}
-{% set hasActiveFilters = false %}
+{% set activeFilterCount = 0 %}
 {% set missingChoices = [] %}
 {% for field, values in appliedFields %}
     {% for value in values %}
-        {% set hasActiveFilters = true %}
+        {% set activeFilterCount = activeFilterCount + 1 %}
         {% if not knownChoices[field ~ ':' ~ value]|default(false) %}
             {% set label = value|replace({'||': ' — '}) %}
             {% if field == 'prices' %}
@@ -107,6 +110,8 @@
         {% endif %}
     {% endfor %}
 {% endfor %}
+{% set hasActiveFilters = activeFilterCount > 0 %}
+{% set facetGroups = colorGroups|merge(facetGroups) %}
 {% if missingChoices %}
     {% set facetGroups = [{'title': 'Filtros aplicados', 'choices': missingChoices}]|merge(facetGroups) %}
 {% endif %}
@@ -119,21 +124,24 @@
     and settings.compare|default(false) and links.compare|default('') and links.compare_add|default('') and links.compare_delete|default('') %}
 {% set filtersAbove = settings.eyewear_listing_filter_layout|default('sidebar') == 'top' %}
 {% set listView = settings.eyewear_listing_view|default('grid') == 'list' %}
+{% set searchWithoutResults = listingIsSearch and not currentProducts and not hasActiveFilters %}
 
-<div class="eyewear-container eyewear-listing">
+<div class="eyewear-container eyewear-listing {{ listingIsSearch ? 'eyewear-listing--search' : 'eyewear-listing--category' }}">
     {% element 'snippets/breadcrumb' {
         'currentLabel': listingIsSearch ? 'Busca' : listingTitle,
         'currentUrl': listingResetUrl
     } %}
     <header class="eyewear-listing-heading">
-        <div>
-            <h1>{{ listingTitle|e }}</h1>
+        <div class="eyewear-listing-heading-copy">
+            <h1>{% if listingIsSearch and listingSearchTerm is not empty %}
+                <span class="eyewear-listing-search-prefix">Resultados para</span> “{{ listingSearchTerm|e }}”
+            {% else %}{{ listingTitle|e }}{% endif %}</h1>
             {% if listingDescription|trim %}
                 <div class="eyewear-listing-description">{{ listingDescription|raw }}</div>
             {% endif %}
         </div>
-        {% if resultCount is not empty %}
-            <p class="eyewear-listing-total">{{ resultCount|e }} {{ resultCount == '1' ? 'produto' : 'produtos' }}</p>
+        {% if resultCount is not empty and (not listingIsSearch or currentProducts) %}
+            <p class="eyewear-listing-total">{{ resultCount|e }} {% if listingIsSearch %}{{ resultCount == '1' ? 'resultado' : 'resultados' }}{% else %}{{ resultCount == '1' ? 'produto' : 'produtos' }}{% endif %}</p>
         {% endif %}
     </header>
 
@@ -141,12 +149,15 @@
         <div class="eyewear-listing-banner">{{ listingBanner }}</div>
     {% endif %}
 
+    {% if searchWithoutResults %}
+        {% element 'snippets/listing-search-retry' %}
+    {% else %}
     <form method="get" {% if listingFormAction %}action="{{ listingFormAction|e }}"{% endif %} class="eyewear-listing-form" data-product-listing>
         <input type="hidden" name="loja" value="{{ store.id|e }}">
         {% if listingCategoryId %}
             <input type="hidden" name="categoria" value="{{ listingCategoryId|e }}">
         {% endif %}
-        {% if listingSearchTerm %}
+        {% if listingSearchTerm is not empty %}
             <input type="hidden" name="palavra_busca" value="{{ listingSearchTerm|e }}">
         {% endif %}
 
@@ -164,19 +175,29 @@
 
         <div class="eyewear-listing-layout{% if facetGroups %} eyewear-listing-layout--filterable{% endif %}{% if filtersAbove %} eyewear-listing-layout--filters-above{% endif %}"{% if filtersAbove %} data-listing-filters-above{% endif %}>
             <div class="eyewear-listing-toolbar">
-                <p><strong>{{ currentProducts|length }}</strong> {{ currentProducts|length == 1 ? 'produto nesta página' : 'produtos nesta página' }}</p>
+                <p>
+                    <strong>{{ currentProducts|length }}</strong> {{ currentProducts|length == 1 ? 'produto nesta página' : 'produtos nesta página' }}
+                    {% if hasActiveFilters %}
+                        <span class="eyewear-listing-active-count">{{ activeFilterCount }} {{ activeFilterCount == 1 ? 'filtro ativo' : 'filtros ativos' }}</span>
+                    {% endif %}
+                </p>
                 <div class="eyewear-listing-tools">
                     {% if facetGroups %}
                         <button type="button" class="eyewear-listing-apply eyewear-listing-filter-toggle"
-                                aria-controls="listing-filters" aria-expanded="true" data-listing-filter-toggle hidden>Filtros</button>
+                                aria-controls="listing-filters" aria-expanded="true" data-listing-filter-toggle hidden>
+                            <svg class="eyewear-listing-filter-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M3 6h18M6 12h12M9 18h6"/>
+                            </svg>
+                            Filtros
+                        </button>
                     {% endif %}
-                    {% if hasActiveFilters %}
+                    {% if hasActiveFilters and (not listingIsSearch or currentProducts) %}
                         <a class="eyewear-listing-clear" href="{{ listingResetUrl|e }}">Limpar filtros</a>
                     {% endif %}
                     {% if comparisonEnabled %}
                         <a class="eyewear-listing-compare-link" href="{{ links.compare|e }}">Ver comparação</a>
                     {% endif %}
-                    {% if orderOptions %}
+                    {% if orderOptions and (not listingIsSearch or currentProducts) %}
                         <div class="eyewear-listing-sort">
                             <label for="listing-sort">Ordenar por</label>
                             <select name="order" id="listing-sort">
@@ -187,6 +208,8 @@
                             </select>
                             <button type="submit" class="eyewear-listing-apply">Ordenar</button>
                         </div>
+                    {% elseif listingIsSearch and selectedOrder is not empty %}
+                        <input type="hidden" name="order" value="{{ selectedOrder|e }}">
                     {% endif %}
                 </div>
             </div>
@@ -222,11 +245,12 @@
                         {% if hasActiveFilters %}
                             <h3>Nenhum produto corresponde aos filtros</h3>
                             <p>Ajuste os filtros ou limpe a seleção para ampliar os resultados.</p>
-                            <a class="eyewear-button" href="{{ listingResetUrl|e }}">Limpar filtros</a>
-                        {% elseif listingIsSearch %}
-                            <h3>{% if listingSearchTerm %}Nenhum produto encontrado{% else %}O que você procura?{% endif %}</h3>
-                            <p>Busque por nome, marca ou código do produto.</p>
-                            <a class="eyewear-button" href="#store-search">Ir para a busca</a>
+                            <div class="eyewear-listing-empty-actions">
+                                <a class="eyewear-button" href="{{ listingResetUrl|e }}">Limpar filtros</a>
+                                {% if listingIsSearch %}
+                                    <a class="eyewear-listing-clear" href="#store-search">Alterar busca</a>
+                                {% endif %}
+                            </div>
                         {% else %}
                             <h3>Esta categoria está sem produtos</h3>
                             <a class="eyewear-button" href="{{ links.map|default(links.home)|e }}">Explorar categorias</a>
@@ -236,4 +260,5 @@
             </section>
         </div>
     </form>
+    {% endif %}
 </div>

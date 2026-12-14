@@ -53,6 +53,18 @@
 
     if (typeof drawer.showModal !== 'function') return;
 
+    const search = header.querySelector('.eyewear-search');
+    const actions = header.querySelector('.eyewear-header-actions');
+
+    function placeSearch() {
+        const alreadyPlaced = desktop.matches ? search.nextElementSibling === actions : actions.nextElementSibling === search;
+        if (alreadyPlaced) return;
+        const focused = document.activeElement;
+        if (desktop.matches) actions.before(search);
+        else actions.after(search);
+        if (search.contains(focused)) focused.focus({ preventScroll: true });
+    }
+
     toggle.addEventListener('click', () => {
         drawerNav.append(nav);
         drawer.showModal();
@@ -70,10 +82,12 @@
     });
 
     desktop.addEventListener('change', () => {
+        placeSearch();
         if (drawer.open) drawer.close();
         for (const category of categories) category.open = false;
     });
 
+    placeSearch();
     header.classList.add('eyewear-menu-enhanced');
     toggle.hidden = false;
 })();

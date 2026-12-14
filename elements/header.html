@@ -25,7 +25,7 @@
             <label class="eyewear-visually-hidden" for="store-search">Buscar produtos</label>
             <input id="store-search" type="search" name="palavra_busca"
                    placeholder="{{ settings.eyewear_header_search_label|default('')|trim|default('Buscar óculos de sol, grau ou SKU...')|e }}"
-                   {% if pages.current == 'search' %}value="{{ search.word|e }}"{% endif %} required>
+                   {% if pages.current == 'search' %}value="{{ search.word|default('')|e }}"{% endif %} required>
             <button class="eyewear-icon-button" type="submit" aria-label="Buscar">
                 <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5"/></svg>
             </button>
@@ -61,7 +61,8 @@
     </div>
 
     {% if contactMode == 'expanded' %}{% element 'snippets/header-contact' %}{% endif %}
-    <div id="category-nav-home" class="eyewear-category-bar">
+    {% set menuBg = settings.eyewear_color_menu_bg|default('')|trim %}
+    <div id="category-nav-home" class="eyewear-category-bar"{% if menuBg matches '/^#[0-9a-fA-F]{6}$/' %} data-menu-background{% endif %}>
         {% element 'snippets/category-navigation' %}
     </div>
     <dialog id="menu-mobile" class="eyewear-menu-dialog" aria-labelledby="menu-mobile-title">
