@@ -3,9 +3,12 @@
             data-cart-drawer data-cart-currency="{{ settings.currency|default('R$')|e }}">
         <div class="eyewear-cart-layout">
             <div class="eyewear-cart-heading">
-                <div>
-                    <h2 id="eyewear-cart-title">Sua sacola</h2>
-                    <p data-cart-drawer-count hidden></p>
+                <div class="eyewear-cart-title">
+                    {% element 'snippets/commerce-icon' {'icon': 'bag'} %}
+                    <div>
+                        <h2 id="eyewear-cart-title">Sua sacola</h2>
+                        <p data-cart-drawer-count hidden></p>
+                    </div>
                 </div>
                 <form method="dialog">
                     <button class="eyewear-icon-button" type="submit" aria-label="Fechar sacola" data-cart-close autofocus>×</button>
@@ -13,9 +16,12 @@
             </div>
 
             <div class="eyewear-cart-body">
-                <p class="eyewear-cart-status" role="status" data-cart-status hidden></p>
+                <p class="eyewear-cart-status" role="status" data-cart-status></p>
                 <button type="button" class="eyewear-button eyewear-cart-retry" data-cart-retry hidden>Atualizar sacola</button>
-                <p class="eyewear-cart-empty" data-cart-empty hidden>Sua sacola está vazia.</p>
+                <div class="eyewear-cart-empty" data-cart-empty hidden>
+                    {% element 'snippets/commerce-icon' {'icon': 'bag'} %}
+                    <p>Sua sacola está vazia.</p>
+                </div>
                 <ul class="eyewear-cart-items" aria-label="Itens na sacola" data-cart-items></ul>
 
                 <section class="eyewear-cart-recommendations" aria-labelledby="eyewear-cart-recommendations-title"
@@ -31,7 +37,7 @@
                     <strong data-cart-subtotal-value></strong>
                 </div>
                 <p class="eyewear-cart-note">Quantidade, cupons, frete e formas de pagamento podem ser revistos no carrinho.</p>
-                <a class="eyewear-button" href="{{ links.cart|e }}">Ir ao carrinho</a>
+                <a class="eyewear-button" href="{{ links.cart|e }}">Ir ao carrinho <span aria-hidden="true">→</span></a>
                 <form method="dialog">
                     <button class="eyewear-cart-continue" type="submit">Continuar comprando</button>
                 </form>

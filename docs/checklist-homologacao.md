@@ -2,11 +2,20 @@
 
 Evidências da Fase 8, coletadas em 14 de dezembro de 2026. Referência conferida com a [planilha oficial Tray, versão 1.0.16](https://docs.google.com/spreadsheets/d/1GfSCt8wLakjXlLCDa2xHkYvgoivwGBfZt2Evz93X3z0/copy). Antes da submissão, obtenha a cópia vigente, preserve a identificação da versão, transfira as evidências e preencha os itens obrigatórios. As linhas abaixo agrupam cenários que precisam de uma execução própria na loja. [Instruções do checklist oficial](https://partners.tray.com.br/themes/homologacao/checklist-obrigatorio)
 
+## Revisão integrada do refinamento visual
+
+| Área | Evidência local | Aceite na Tray |
+| --- | --- | --- |
+| Produto | Galeria, variante, kit, abas, JSON-LD e estados de preço e disponibilidade exercitados. A posição da galeria se mantém com e sem JavaScript. | Conferir as imagens por variante, os valores e prazos do simulador de frete e a compra com os formulários nativos. |
+| Sacola e checkout | Adição, remoção, nova tentativa após erro, recomendações, totais e foco exercitados com respostas simuladas. Verificado o acesso ao carrinho e ao checkout simulados com JavaScript desativado. | Conferir sessões, quantidades, cupons, descontos, frete e pagamentos em uma loja de teste com cobranças desabilitadas. |
+| Institucional e erro | Conteúdos ricos e o layout de erro foram verificados com e sem as fontes locais. As páginas públicas Empresa e Como comprar forneceram a referência de marcação. | Conferir o conteúdo real no tema inativo e reproduzir a falha que aciona o layout do tema. |
+| Responsividade e desempenho | O Chromium cobriu 17 cenários entre 320 e 1920 px. O Firefox renderizou a home, a categoria, a busca, o produto, o institucional e o erro a 390 e 1440 px. As medianas locais de LCP e CLS estão registradas no plano. | Repetir com conteúdo real, CDN, Safari, celulares físicos, leitor de tela e aplicativos finais. [Plano do refinamento](plano-refinamento-layout.md) |
+
 ## Loja e editor
 
 | Requisito | Situação e evidência | Verificação de aceite |
 | --- | --- | --- |
-| Estrutura e chamadas da Tray | Twig local compilado com substitutos para elementos nativos. Na prévia, home, categoria, busca com resultados e produto retornaram HTTP 200 e exibiram mensagens de componentes ausentes. | Sincronizar e conferir o pacote completo do tema inativo. Verificar `snippets/messages` no tema-base da Tray e a entrega de `product-pix`, `product-gallery` e `product-details`, presentes no repositório. Repetir os testes de layout AJAX e de falha. |
+| Estrutura e chamadas da Tray | A galeria, os detalhes e o Pix usam a inclusão direta do Twig. Dois produtos da prévia exibiram galeria e descrição sem os avisos de arquivos ausentes. A exibição do preço Pix com uma opção cadastrada foi verificada localmente. | Conferir `snippets/messages` e repetir os testes de layout AJAX e de falha. Validar o preço Pix com uma condição ativa na loja de teste. |
 | Rótulos, instruções de upload e logo responsiva | Os 269 nomes conferem com os dois modelos de configuração. O simulador preservou valores de abas diferentes e reabriu com valores gravados em teste. A prova de upload e seus limites no Studio permanecem em aberto. | No Studio, enviar logo horizontal e vertical, trocar a imagem, remover, salvar, reabrir e medir o tempo de salvamento. A planilha define menos de 3 segundos. |
 | Paleta, faixa de ofertas e campanhas | Três paletas com seleção de valores fechada, duas opções de exibição e valores padrão. Renderização e fallback verificados localmente. | Alterar cada controle no Studio, salvar, reabrir e conferir na prévia. Verificar a prévia com campanhas ativas e inativas. |
 | Links de manual e suporte | Campos HTTPS no editor e fallback do manual via Studio, quando o ambiente fornece o endereço. Links exercitados no Chrome local. | Hospedar o manual HTML, informar o canal oficial de suporte, vincular os dois no Studio e verificar os destinos. |

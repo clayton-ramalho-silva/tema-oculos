@@ -11,7 +11,7 @@
     <section class="eyewear-container eyewear-home-section" aria-labelledby="{{ headingId|e }}"{% if collectionChoices and showcaseProducts|length > 1 %} data-collection-showcase{% endif %}>
         <div class="eyewear-home-heading">
             <h2 id="{{ headingId|e }}">{{ showcaseTitle|e }}</h2>
-            {% if showcaseProducts and showcaseLink %}<a href="{{ showcaseLink|e }}">{{ showcaseLinkLabel|e }}</a>{% endif %}
+            {% if showcaseProducts and showcaseLink %}<a href="{{ showcaseLink|e }}">{{ showcaseLinkLabel|e }} <span aria-hidden="true">→</span></a>{% endif %}
         </div>
         {% if showcaseMedia|trim %}<div class="eyewear-home-campaign">{{ showcaseMedia }}</div>{% endif %}
         {% if collectionChoices and showcaseProducts|length > 1 %}

@@ -146,8 +146,10 @@
             const nativeVariant = id(item.variant_id);
             const variant = nativeVariant || '0';
             const additional = typeof item.additional_information === 'string' ? item.additional_information : '';
-            const name = plainText(item.product_name) || 'Produto';
-            const baseName = plainText(String(item.product_name ?? '').split(/<br\b/i)[0]);
+            const [title, ...details] = String(item.product_name ?? '').split(/<br\b[^>]*>/i);
+            const baseName = plainText(title);
+            const detailLabel = plainText(details.join(' · '));
+            const name = [baseName, detailLabel].filter(Boolean).join(' · ') || 'Produto';
             const price = cents(item.price);
             const lineTotal = price === null ? null : price * quantity;
             return {
@@ -157,6 +159,7 @@
                 key: JSON.stringify([product, variant, additional]),
                 name,
                 baseName,
+                variantLabel: nativeVariant ? detailLabel : '',
                 quantity,
                 price: Number.isSafeInteger(lineTotal) ? lineTotal : null,
                 url: safeUrl(item.product_url?.https || item.product_url?.http),
@@ -172,22 +175,26 @@
         const node = element('li', 'eyewear-cart-item');
         const content = element('div');
         const label = element('h3');
+        const title = row.variantLabel && row.baseName ? row.baseName : row.name;
         if (row.url) {
-            const link = element('a', '', row.name);
+            const link = element('a', '', title);
             link.href = row.url;
             label.append(link);
         } else {
-            label.textContent = row.name;
+            label.textContent = title;
         }
         content.append(label);
+        if (row.variantLabel) content.append(element('p', '', row.variantLabel));
         const additional = plainText(row.additional);
-        if (additional) content.append(element('p', '', additional));
-        content.append(element('p', '', `Quantidade: ${row.quantity}`));
+        if (additional && additional !== row.variantLabel) content.append(element('p', '', additional));
+        const values = element('div', 'eyewear-cart-item-values');
+        values.append(element('p', '', `Quantidade: ${row.quantity}`));
         if (row.price !== null) {
             const line = element('p');
             line.append(element('strong', '', formatPrice(row.price)));
-            content.append(line);
+            values.append(line);
         }
+        content.append(values);
 
         const actions = element('div', 'eyewear-cart-item-actions');
         const edit = element('a', '', removeInDrawer ? 'Alterar quantidade' : 'Editar no carrinho');
@@ -254,7 +261,6 @@
     }
 
     function setStatus(message = '', error = false) {
-        status.hidden = !message;
         status.toggleAttribute('data-cart-error', error);
         status.textContent = message;
     }

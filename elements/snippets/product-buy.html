@@ -21,8 +21,10 @@
         {% if hasVariants %}
             <div class="eyewear-pdp-native eyewear-pdp-variants" data-product-variants>{{ productHelper.variants() }}</div>
         {% endif %}
-        <div class="eyewear-pdp-native eyewear-pdp-price">{{ pricing }}</div>
-        {% if product.upon_request|default(false) and not pricing|trim %}
+        {% if pricing|trim %}
+            <div class="eyewear-pdp-native eyewear-pdp-price">{{ pricing }}</div>
+        {% endif %}
+        {% if product.upon_request|default(false) and not pricing|trim and links.contact|default('') %}
             <a class="eyewear-button" href="{{ links.contact|e }}">Consultar disponibilidade</a>
         {% endif %}
     </div>
@@ -34,7 +36,7 @@
         <div class="eyewear-pdp-native eyewear-pdp-price">
             {{ pricing }}
             {% if not hasVariants and 'pix' not in (pricing|striptags|lower) %}
-                {% element 'snippets/product-pix' {'options': product.payment_option_details|default([])} %}
+                {% include 'elements/snippets/product-pix.html' ignore missing with {'options': product.payment_option_details|default([])} %}
             {% endif %}
         </div>
         {% if settings.eyewear_pdp_show_deadline|default('off') == 'on' %}
@@ -95,7 +97,12 @@
         {% set shipping = productHelper.shipping() %}
         {% if shipping %}
             <section class="eyewear-pdp-shipping" aria-labelledby="pdp-shipping-title">
-                <h2 id="pdp-shipping-title">Calcular frete e prazo</h2>
+                <h2 id="pdp-shipping-title">
+                    <svg class="eyewear-commerce-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 6h12v11H3zM15 9h3l3 4v4h-6"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>
+                    </svg>
+                    Calcular frete e prazo
+                </h2>
                 <div class="eyewear-pdp-native">{{ shipping }}</div>
             </section>
         {% endif %}
@@ -103,6 +110,6 @@
 
     {% if shareMode|default('native') not in ['email', 'off'] %}
         {% set share = productHelper.social() %}
-        {% if share %}<div class="eyewear-pdp-native eyewear-pdp-share" aria-label="Compartilhar produto">{{ share }}</div>{% endif %}
+        {% if share %}<div class="eyewear-pdp-native eyewear-pdp-share" role="group" aria-label="Compartilhar produto">{{ share }}</div>{% endif %}
     {% endif %}
 {% endif %}

@@ -62,7 +62,7 @@
                 {% endif %}
                 <strong>{% if product.has_other_prices %}A partir de {% endif %}{{ settings.currency|e }} {{ currentPrice|currency }}</strong>
                 {% if not product.has_other_prices %}
-                    {% element 'snippets/product-pix' {'options': product.payment_option_details|default([])} %}
+                    {% include 'elements/snippets/product-pix.html' ignore missing with {'options': product.payment_option_details|default([])} %}
                 {% endif %}
                 {% if product.payment %}<div class="eyewear-product-payment">{{ product.payment }}</div>{% endif %}
             </div>

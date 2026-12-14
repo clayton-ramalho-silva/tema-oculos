@@ -60,13 +60,13 @@
 {% if benefitsMode == 'banner' %}
     {% set benefitBanner %}{% element 'snippets/home-responsive-banner' {'desktopPosition': 'extra3', 'mobilePosition': 'extra4', 'fallbackLabel': 'Informações para sua compra'} %}{% endset %}
     {% if benefitBanner|trim %}
-        <section class="eyewear-container eyewear-home-section" aria-label="Informações para sua compra">
+        <section class="eyewear-container eyewear-home-section eyewear-home-benefit-section" aria-label="Informações para sua compra">
             <div class="eyewear-home-campaign">{{ benefitBanner }}</div>
         </section>
     {% endif %}
 {% endif %}
 {% if availableBenefits %}
-    <section class="eyewear-container eyewear-home-section" aria-label="Informações para sua compra">
+    <section class="eyewear-container eyewear-home-section eyewear-home-benefit-section" aria-label="Informações para sua compra">
         <ul class="eyewear-home-benefits">
             {% for benefit in availableBenefits %}
                 <li>
@@ -96,7 +96,7 @@
     <section class="eyewear-container eyewear-home-section" aria-labelledby="home-categories-title">
         <div class="eyewear-home-heading">
             <h2 id="home-categories-title">Compre por categoria</h2>
-            {% if links.map|default('') %}<a href="{{ links.map|e }}">Ver todas as categorias</a>{% endif %}
+            {% if links.map|default('') %}<a href="{{ links.map|e }}">Ver todas as categorias <span aria-hidden="true">→</span></a>{% endif %}
         </div>
         <ul class="eyewear-home-categories{% if categoryMode == 'carousel' %} eyewear-home-categories--carousel{% endif %}{% if settings.eyewear_category_shape|default('card') == 'round' %} eyewear-home-categories--round{% endif %}{% if settings.eyewear_category_alignment|default('start') == 'center' %} eyewear-home-categories--center{% endif %}"
             {% if categoryMode == 'carousel' %}tabindex="0" aria-labelledby="home-categories-title"{% endif %}>
@@ -111,7 +111,7 @@
                                 <svg aria-hidden="true" viewBox="0 0 64 44"><path d="M4 20a7 7 0 0 1 7-7h11a8 8 0 0 1 8 8v2a11 11 0 0 1-11 11h-4A11 11 0 0 1 4 23v-3Zm56 0a7 7 0 0 0-7-7H42a8 8 0 0 0-8 8v2a11 11 0 0 0 11 11h4a11 11 0 0 0 11-11v-3ZM30 21a3 3 0 0 1 4 0M4 20l5-12m51 12L55 8"/></svg>
                             {% endif %}
                         </span>
-                        <span class="eyewear-home-category-label">{{ category.name|e }} <span aria-hidden="true">↗</span></span>
+                        <span class="eyewear-home-category-label">{{ category.name|e }} <span aria-hidden="true">→</span></span>
                     </a>
                 </li>
             {% endfor %}

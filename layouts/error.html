@@ -9,10 +9,12 @@
     <link rel="stylesheet" href="{{ asset('css/main.css') }}">
 </head>
 <body class="eyewear">
-    <main class="eyewear-container eyewear-error">
-        <h1>Não foi possível carregar esta página</h1>
-        <p>Recarregue a página em alguns minutos ou volte à loja.</p>
-        <a class="eyewear-button" href="{{ links.home|e }}">Voltar à página inicial</a>
+    <main class="eyewear-container eyewear-error" aria-labelledby="eyewear-error-title">
+        <div class="eyewear-error-card">
+            <h1 id="eyewear-error-title">Não foi possível carregar esta página</h1>
+            <p>Tente recarregar a página em alguns minutos ou volte à loja para continuar navegando.</p>
+            <a class="eyewear-button" href="{{ links.home|e }}">Voltar à página inicial</a>
+        </div>
     </main>
 </body>
 </html>
