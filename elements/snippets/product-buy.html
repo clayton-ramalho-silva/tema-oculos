@@ -1,8 +1,21 @@
 {% set hasVariants = product.has_variation|default(false) or product.variants|default([]) %}
 {% set showPrice = product.show_price|default(false) %}
-{% set pricing = productHelper.pricing() %}
+{% set pricing = showPrice and not quoteProduct|default(false) ? productHelper.pricing() : '' %}
 
-{% if not canBuy %}
+{% if quoteProduct|default(false) %}
+    <div class="eyewear-pdp-unavailable">{% element 'snippets/catalog-quote' %}</div>
+{% elseif not showPrice %}
+    {% set accountUrl = links.login|default(links.central|default('')) %}
+    {% set inStock = product.available|default(false) and (product.stock|default(0) > 0 or settings.without_stock_sale|default(false)) %}
+    <div class="eyewear-pdp-unavailable">
+        <h2>{{ product.upon_request|default(false) ? 'Produto sob consulta' : (inStock ? 'Preço indisponível' : 'Produto indisponível') }}</h2>
+        {% if product.upon_request|default(false) and links.contact|default('') %}
+            <a class="eyewear-button" href="{{ links.contact|e }}">Consultar disponibilidade</a>
+        {% elseif inStock and accountUrl %}
+            <a class="eyewear-button" href="{{ accountUrl|e }}">Entrar na minha conta</a>
+        {% endif %}
+    </div>
+{% elseif not canBuy %}
     <div class="eyewear-pdp-unavailable">
         <h2>{{ product.upon_request|default(false) ? 'Produto sob consulta' : 'Produto indisponível' }}</h2>
         {% if hasVariants %}
@@ -18,13 +31,14 @@
     {% set formOutput = productHelper.form() %}
     <form id="form_comprar" class="eyewear-pdp-buy-form{% if product.is_kit|default(false) %} is-kit{% endif %}{% if gifts %} has-gift{% endif %}"
           method="post" data-app="product.buy-form" data-id="{{ product.id|e }}" action="{{ (links.cart_add ~ product.id)|e }}">
-        {% if showPrice %}
-            <div class="eyewear-pdp-native eyewear-pdp-price">
-                {{ pricing }}
-                {% if not hasVariants and 'pix' not in (pricing|striptags|lower) %}
-                    {% element 'snippets/product-pix' {'options': product.payment_option_details|default([])} %}
-                {% endif %}
-            </div>
+        <div class="eyewear-pdp-native eyewear-pdp-price">
+            {{ pricing }}
+            {% if not hasVariants and 'pix' not in (pricing|striptags|lower) %}
+                {% element 'snippets/product-pix' {'options': product.payment_option_details|default([])} %}
+            {% endif %}
+        </div>
+        {% if settings.eyewear_pdp_show_deadline|default('off') == 'on' %}
+            {% element 'snippets/product-promotion-timing' {'showSavings': false, 'showDeadline': true} %}
         {% endif %}
 
         {% if settings.show_product_stock|default(false) and product.stock|default(0) > 0 and not hasVariants %}
@@ -64,7 +78,14 @@
             <div class="eyewear-pdp-message">{{ product.additional_message|raw }}</div>
         {% endif %}
 
-        <div class="eyewear-pdp-native eyewear-pdp-buy-controls" data-buy-product="box">{{ formOutput }}</div>
+        {% set ctaLabel = settings.eyewear_pdp_cta_label|default('')|trim %}
+        {% set ctaIcon = settings.eyewear_pdp_cta_icon|default('none') %}
+        <div class="eyewear-pdp-native eyewear-pdp-buy-controls" data-buy-product="box"{% if ctaLabel %} data-pdp-cta-label="{{ ctaLabel|e }}"{% endif %}>
+            {{ formOutput }}
+            {% if ctaIcon in ['diamond', 'cart', 'eye', 'heart', 'basket', 'bag'] %}
+                <template data-pdp-cta-icon>{% element 'snippets/commerce-icon' {'icon': ctaIcon} %}</template>
+            {% endif %}
+        </div>
     </form>
 
     {% set wishlist = productHelper.wishlist() %}
@@ -80,6 +101,8 @@
         {% endif %}
     {% endif %}
 
-    {% set share = productHelper.social() %}
-    {% if share %}<div class="eyewear-pdp-native eyewear-pdp-share" aria-label="Compartilhar produto">{{ share }}</div>{% endif %}
+    {% if shareMode|default('native') not in ['email', 'off'] %}
+        {% set share = productHelper.social() %}
+        {% if share %}<div class="eyewear-pdp-native eyewear-pdp-share" aria-label="Compartilhar produto">{{ share }}</div>{% endif %}
+    {% endif %}
 {% endif %}

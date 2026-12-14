@@ -1,0 +1,58 @@
+{% import 'elements/snippets/navigation-urls.html' as urls %}
+{% if settings.eyewear_popup_age_enabled|default('off') == 'on' %}
+    {% element 'snippets/communication-dialog' {'type': 'age', 'options': {
+        'title': settings.eyewear_popup_age_title|default('')|trim|default('Aviso de idade'),
+        'text': settings.eyewear_popup_age_text|default('')|trim|default('Alguns conteúdos podem ser destinados a maiores de idade.'),
+        'button': settings.eyewear_popup_age_continue|default('')|trim|default('Continuar'),
+        'url': urls.destination(settings.eyewear_popup_age_exit_url|default(''), false)|trim,
+        'link_label': settings.eyewear_popup_age_exit_label|default('')|trim|default('Sair'),
+        'frequency': 'session'
+    }} %}
+{% endif %}
+{% if settings.eyewear_popup_notice_enabled|default('off') == 'on' %}
+    {% set position = settings.eyewear_popup_notice_image|default('') %}
+    {% set image = {} %}
+    {% if position in ['extra1', 'extra2', 'extra11'] %}
+        {% set bannerData = attribute(banners|default({}), position)|default({}) %}
+        {% set slide = bannerData.slides|default([])|first %}
+        {% set image = {
+            'url': bannerData.src|default(slide.image|default('')),
+            'alt': bannerData.alt|default(slide.label|default('')),
+            'width': bannerData.width|default(slide.width|default(0)),
+            'height': bannerData.height|default(slide.height|default(0))
+        } %}
+    {% endif %}
+    {% element 'snippets/communication-dialog' {'type': 'notice', 'options': {
+        'title': settings.eyewear_popup_notice_title|default('')|trim|default('Aviso da loja'),
+        'text': settings.eyewear_popup_notice_text|default('')|trim,
+        'button': settings.eyewear_popup_notice_cta|default('')|trim|default('Saiba mais'),
+        'url': urls.destination(settings.eyewear_popup_notice_url|default(''), false)|trim,
+        'audience': settings.eyewear_popup_notice_audience|default('all'),
+        'frequency': settings.eyewear_popup_notice_frequency|default('day'),
+        'image': image
+    }} %}
+{% endif %}
+{% if settings.eyewear_newsletter_popup_enabled|default('off') == 'on' and links.newsletter|default('') %}
+    {% element 'snippets/communication-dialog' {'type': 'newsletter', 'options': {
+        'title': settings.eyewear_newsletter_popup_title|default('')|trim|default('Receba nossas novidades'),
+        'text': settings.eyewear_newsletter_popup_text|default('')|trim,
+        'button': settings.eyewear_newsletter_popup_cta|default('')|trim
+    }} %}
+{% endif %}
+{% if settings.eyewear_popup_exit_enabled|default('off') == 'on' %}
+    {% element 'snippets/communication-dialog' {'type': 'exit', 'options': {
+        'title': settings.eyewear_popup_exit_title|default('')|trim|default('Antes de sair'),
+        'text': settings.eyewear_popup_exit_text|default('')|trim,
+        'button': settings.eyewear_popup_exit_cta|default('')|trim|default('Continuar na loja'),
+        'url': urls.destination(settings.eyewear_popup_exit_url|default(''), false)|trim,
+        'logged_title': settings.eyewear_popup_exit_logged_title|default('')|trim,
+        'logged_text': settings.eyewear_popup_exit_logged_text|default('')|trim,
+        'logged_button': settings.eyewear_popup_exit_logged_cta|default('')|trim|default('Continuar na loja'),
+        'logged_url': urls.destination(settings.eyewear_popup_exit_logged_url|default(''), false)|trim,
+        'audience': settings.eyewear_popup_exit_audience|default('all'),
+        'frequency': settings.eyewear_popup_exit_frequency|default('session'),
+        'mobile': settings.eyewear_popup_exit_mobile|default('off')
+    }} %}
+{% endif %}
+<span class="eyewear-auth-marker tray-hide" data-logged-user="true" aria-hidden="true"></span>
+<span class="eyewear-auth-marker tray-hide" data-logged-user="false" aria-hidden="true"></span>

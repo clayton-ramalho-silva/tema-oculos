@@ -1,38 +1,41 @@
-<nav class="eyewear-container eyewear-category-nav" aria-label="Categorias principais">
+{% import 'elements/snippets/navigation-urls.html' as urls %}
+{% set layout = settings.eyewear_menu_layout|default('start') %}
+{% set departments = categories|default([]) %}
+{% set limit = settings.eyewear_menu_limit|default('all') %}
+{% set visibleDepartments = limit in ['3', '4', '5', '6', '8', '10'] ? departments|slice(0, limit + 0) : departments %}
+{% set moreDepartments = departments|slice(visibleDepartments|length) %}
+{% set before = [] %}
+{% set after = [] %}
+{% for slot in 1..3 %}
+    {% set prefix = 'eyewear_menu_link_' ~ slot ~ '_' %}
+    {% set label = settings[prefix ~ 'label']|default('')|trim %}
+    {% set url = urls.destination(settings[prefix ~ 'url']|default(''), false)|trim %}
+    {% if label and url %}
+        {% set record = {'label': label, 'url': url, 'color': settings[prefix ~ 'color']|default('')|trim} %}
+        {% if settings[prefix ~ 'placement']|default('after') == 'before' %}
+            {% set before = before|merge([record]) %}
+        {% else %}
+            {% set after = after|merge([record]) %}
+        {% endif %}
+    {% endif %}
+{% endfor %}
+<nav class="eyewear-container eyewear-category-nav{% if layout in ['center', 'spread', 'end'] %} eyewear-category-nav--{{ layout|e }}{% endif %}" aria-label="Categorias principais">
     <ul class="eyewear-category-list">
-        {% if links.search_new %}
+        {% element 'snippets/category-menu-links' {'menuLinks': before} %}
+        {% if links.search_new|default('') %}
             <li><a class="eyewear-category-highlight" href="{{ links.search_new|e }}">Lançamentos</a></li>
         {% endif %}
-        {% for department in categories %}
+        {% element 'snippets/category-menu-items' {'departments': visibleDepartments} %}
+        {% if moreDepartments %}
             <li>
-                {% if department.children %}
-                    <details class="eyewear-category-group">
-                        <summary>{{ department.name|e }}</summary>
-                        <ul class="eyewear-category-dropdown">
-                            <li><a href="{{ department.link|e }}">Ver todos em {{ department.name|e }}</a></li>
-                            {% for section in department.children %}
-                                <li>
-                                    {% if section.children %}
-                                        <details class="eyewear-category-group">
-                                            <summary>{{ section.name|e }}</summary>
-                                            <ul class="eyewear-category-children">
-                                                <li><a href="{{ section.link|e }}">Ver todos em {{ section.name|e }}</a></li>
-                                                {% for subcategory in section.children %}
-                                                    <li><a href="{{ subcategory.link|e }}">{{ subcategory.name|e }}</a></li>
-                                                {% endfor %}
-                                            </ul>
-                                        </details>
-                                    {% else %}
-                                        <a href="{{ section.link|e }}">{{ section.name|e }}</a>
-                                    {% endif %}
-                                </li>
-                            {% endfor %}
-                        </ul>
-                    </details>
-                {% else %}
-                    <a href="{{ department.link|e }}">{{ department.name|e }}</a>
-                {% endif %}
+                <details class="eyewear-category-overflow">
+                    <summary>{{ settings.eyewear_menu_more_label|default('')|trim|default('Mais categorias')|e }}</summary>
+                    <ul class="eyewear-category-dropdown">
+                        {% element 'snippets/category-menu-items' {'departments': moreDepartments} %}
+                    </ul>
+                </details>
             </li>
-        {% endfor %}
+        {% endif %}
+        {% element 'snippets/category-menu-links' {'menuLinks': after} %}
     </ul>
 </nav>

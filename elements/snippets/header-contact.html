@@ -1,0 +1,39 @@
+{% import 'elements/snippets/navigation-urls.html' as urls %}
+{% set phoneLabel = settings.eyewear_contact_phone|default('')|trim %}
+{% set phone = phoneLabel|replace({' ': '', '(': '', ')': '', '-': '', '.': ''}) %}
+{% if not (phone matches '/^[+]?[1-9][0-9]{7,14}$/') %}{% set phone = '' %}{% endif %}
+{% set whatsapp = urls.whatsapp(settings.eyewear_contact_whatsapp_1|default(''), '')|trim %}
+{% set otherWhatsapp = urls.whatsapp(settings.eyewear_contact_whatsapp_2|default(''), '')|trim %}
+{% set email = settings.eyewear_contact_email|default('')|trim %}
+{% if not (email matches '/^[a-z0-9._+-]+@[a-z0-9.-]+[.][a-z]{2,}$/i') %}{% set email = '' %}{% endif %}
+{% set hours = settings.eyewear_contact_hours|default('')|trim %}
+{% set addresses = [] %}
+{% for slot in 1..3 %}
+    {% set name = settings['eyewear_contact_location_' ~ slot ~ '_name']|default('')|trim %}
+    {% set address = settings['eyewear_contact_location_' ~ slot ~ '_address']|default('')|trim %}
+    {% if name and address %}{% set addresses = addresses|merge([{'name': name, 'address': address}]) %}{% endif %}
+{% endfor %}
+{% if phone or whatsapp or otherWhatsapp or email or hours or addresses or links.contact|default('') %}
+    <div class="eyewear-container eyewear-header-service">
+        <details class="eyewear-contact-details">
+            <summary>Atendimento</summary>
+            <div class="eyewear-contact-body">
+                {% if hours %}<p>{{ hours|e }}</p>{% endif %}
+                {% if phone or whatsapp or otherWhatsapp or email or links.contact|default('') %}
+                    <ul class="eyewear-contact-channels" aria-label="Canais de atendimento">
+                        {% if phone %}<li><a href="tel:{{ phone|e }}">{{ phoneLabel|e }}</a></li>{% endif %}
+                        {% if whatsapp %}<li><a href="{{ whatsapp|e }}" rel="noopener noreferrer">WhatsApp</a></li>{% endif %}
+                        {% if otherWhatsapp and otherWhatsapp != whatsapp %}<li><a href="{{ otherWhatsapp|e }}" rel="noopener noreferrer">{{ whatsapp ? 'WhatsApp alternativo' : 'WhatsApp' }}</a></li>{% endif %}
+                        {% if email %}<li><a href="mailto:{{ email|e }}">{{ email|e }}</a></li>{% endif %}
+                        {% if links.contact|default('') %}<li><a href="{{ links.contact|e }}">Página de atendimento</a></li>{% endif %}
+                    </ul>
+                {% endif %}
+                {% if addresses %}
+                    <ul class="eyewear-contact-addresses" aria-label="Locais de atendimento">
+                        {% for place in addresses %}<li><strong>{{ place.name|e }}</strong><br>{{ place.address|e }}</li>{% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+        </details>
+    </div>
+{% endif %}

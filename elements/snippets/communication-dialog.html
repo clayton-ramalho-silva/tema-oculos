@@ -1,0 +1,38 @@
+{% set frequency = options.frequency|default('day') == 'session' ? 'session' : 'day' %}
+{% set audience = options.audience|default('all') %}
+{% set audience = audience in ['guest', 'logged'] ? audience : 'all' %}
+<dialog class="eyewear-communication-dialog{% if type == 'newsletter' %} eyewear-newsletter eyewear-communication-newsletter{% endif %}"
+        data-communication-dialog="{{ type|e }}" data-popup-frequency="{{ frequency|e }}" data-popup-audience="{{ audience|e }}"
+        {% if type == 'exit' and options.mobile|default('off') == 'delay' %}data-popup-mobile-delay{% endif %}
+        aria-labelledby="eyewear-dialog-{{ type|e }}-title">
+    <div class="eyewear-communication-content">
+        <form method="dialog" class="eyewear-communication-close">
+            <button type="submit" aria-label="Fechar janela" autofocus>×</button>
+        </form>
+        <h2 id="eyewear-dialog-{{ type|e }}-title" data-dialog-title>{{ options.title|e }}</h2>
+        {% if options.text|default('') %}<p data-dialog-text>{{ options.text|e }}</p>{% endif %}
+        {% if type == 'exit' and options.logged_text|default('') %}<p data-dialog-logged-text hidden>{{ options.logged_text|e }}</p>{% endif %}
+        {% if type == 'exit' and options.logged_title|default('') %}<template data-dialog-logged-title>{{ options.logged_title|e }}</template>{% endif %}
+        {% if options.image|default({}).url|default('') %}
+            <template data-dialog-image>
+                <img src="{{ options.image.url|e }}" alt="{{ options.image.alt|e }}"
+                     {% if options.image.width > 0 and options.image.height > 0 %}width="{{ options.image.width|e }}" height="{{ options.image.height|e }}"{% endif %} decoding="async">
+            </template>
+        {% endif %}
+        {% if type == 'newsletter' %}
+            {% element 'snippets/newsletter-form' {'formId': 'newsletter-popup', 'buttonLabel': options.button} %}
+        {% elseif type == 'age' %}
+            <div class="eyewear-communication-actions">
+                <form method="dialog"><button type="submit" class="eyewear-button">{{ options.button|e }}</button></form>
+                {% if options.url|default('') %}<a href="{{ options.url|e }}" rel="noopener noreferrer">{{ options.link_label|e }}</a>{% endif %}
+            </div>
+        {% elseif options.url|default('') or options.logged_url|default('') %}
+            <div class="eyewear-communication-actions">
+                {% if options.url|default('') %}<a class="eyewear-button" href="{{ options.url|e }}" rel="noopener noreferrer" data-dialog-link>{{ options.button|e }}</a>{% endif %}
+                {% if type == 'exit' and options.logged_url|default('') %}
+                    <a class="eyewear-button" href="{{ options.logged_url|e }}" rel="noopener noreferrer" data-dialog-logged-link hidden>{{ options.logged_button|e }}</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</dialog>

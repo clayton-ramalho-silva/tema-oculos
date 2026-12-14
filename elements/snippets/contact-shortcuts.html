@@ -1,0 +1,17 @@
+{% import 'elements/snippets/navigation-urls.html' as urls %}
+{% set whatsapp = '' %}
+{% if settings.eyewear_floating_whatsapp|default('off') == 'on' %}
+    {% set message = settings.eyewear_social_shortcut_message|default('') %}
+    {% set whatsapp = urls.whatsapp(settings.eyewear_contact_whatsapp_1|default(''), message)|trim %}
+    {% if not whatsapp %}{% set whatsapp = urls.whatsapp(settings.eyewear_contact_whatsapp_2|default(''), message)|trim %}{% endif %}
+{% endif %}
+{% set instagram = settings.eyewear_floating_instagram|default('off') == 'on'
+    ? urls.profile(settings.eyewear_social_instagram_url|default(''), 'instagram[.]com')|trim : '' %}
+{% set backToTop = settings.eyewear_floating_back_to_top|default('footer') == 'floating' %}
+{% if whatsapp or instagram or backToTop %}
+    <nav class="eyewear-shortcuts{% if settings.eyewear_social_shortcut_position|default('right') == 'left' %} eyewear-shortcuts--left{% endif %}" aria-label="Atalhos da loja">
+        {% if whatsapp %}<a href="{{ whatsapp|e }}" rel="noopener noreferrer">WhatsApp</a>{% endif %}
+        {% if instagram %}<a href="{{ instagram|e }}" rel="noopener noreferrer">Instagram</a>{% endif %}
+        {% if backToTop %}<a href="#topo">Voltar ao topo <span aria-hidden="true">↑</span></a>{% endif %}
+    </nav>
+{% endif %}

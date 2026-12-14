@@ -1,0 +1,11 @@
+{% import 'elements/snippets/navigation-urls.html' as urls %}
+{% set profile = urls.profile(settings.eyewear_social_instagram_url|default(''), 'instagram[.]com')|trim %}
+{% if settings.eyewear_home_instagram|default('off') == 'on' and profile %}
+    <section class="eyewear-container eyewear-home-section" aria-labelledby="home-instagram-title" data-home-deferred>
+        <div class="eyewear-home-heading">
+            <h2 id="home-instagram-title">{{ settings.eyewear_instagram_title|default('')|trim|default('Acompanhe a loja no Instagram')|e }}</h2>
+            <a href="{{ profile|e }}" rel="noopener noreferrer">Abrir perfil</a>
+        </div>
+        {% if settings.eyewear_instagram_text|default('')|trim %}<p class="eyewear-home-instagram-text">{{ settings.eyewear_instagram_text|trim|e }}</p>{% endif %}
+    </section>
+{% endif %}

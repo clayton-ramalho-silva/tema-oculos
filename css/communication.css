@@ -1,0 +1,91 @@
+.eyewear-privacy-notice[hidden],
+.eyewear-privacy-options [hidden],
+.eyewear-privacy-notice [hidden],
+.eyewear-communication-dialog [hidden] { display: none !important; }
+
+.eyewear-privacy-notice {
+    background: var(--eye-custom-privacy-bg, var(--eye-subtle));
+    color: var(--eye-custom-privacy-text, var(--eye-ink));
+    border-block-start: 1px solid var(--eye-border);
+}
+.eyewear-privacy-inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--eye-gap-sm) var(--eye-gap-lg);
+    padding-block: var(--eye-gap-md);
+}
+.eyewear-privacy-inner p { flex: 1 1 20rem; margin: 0; overflow-wrap: anywhere; }
+.eyewear-privacy-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--eye-gap-sm); }
+.eyewear-privacy-actions a, .eyewear-privacy-options a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+    overflow-wrap: anywhere;
+}
+.eyewear-privacy-actions button {
+    min-block-size: 2.75rem;
+    padding: .4rem .7rem;
+    border: 1px solid currentColor;
+    border-radius: var(--eye-radius);
+    background: var(--eye-custom-privacy-button-bg, var(--eye-panel));
+    color: var(--eye-custom-privacy-button-text, var(--eye-ink));
+    font: inherit;
+    cursor: pointer;
+}
+.eyewear-privacy-actions [aria-pressed="true"] { text-decoration: underline; text-underline-offset: .22em; }
+.eyewear-privacy-options {
+    padding-block: var(--eye-gap-lg);
+    scroll-margin-block-start: 10rem;
+}
+.eyewear-privacy-options h2 { margin: 0 0 var(--eye-gap-xs); font: 750 1rem/1.3 var(--eye-display); }
+.eyewear-privacy-options > a { display: inline-block; margin-inline-end: var(--eye-gap-md); }
+.eyewear-privacy-options details { margin-block-start: var(--eye-gap-xs); scroll-margin-block-start: 10rem; }
+.eyewear-privacy-options summary { width: fit-content; padding-block: .45rem; cursor: pointer; font-weight: 700; }
+.eyewear-privacy-options p { margin-block: var(--eye-gap-xs) var(--eye-gap-sm); }
+
+.eyewear-communication-dialog {
+    inline-size: min(32rem, calc(100% - 1.5rem));
+    max-block-size: calc(100% - 1.5rem);
+    border: 1px solid var(--eye-border);
+    border-radius: var(--eye-radius-md);
+    padding: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--eye-panel);
+    color: var(--eye-ink);
+}
+.eyewear-communication-dialog::backdrop { background: rgb(0 0 0 / 62%); }
+.eyewear-communication-content {
+    display: grid;
+    align-content: start;
+    gap: var(--eye-gap-md);
+    padding: var(--eye-gap-lg);
+    overflow-wrap: anywhere;
+}
+.eyewear-communication-content h2 { margin: 0; font: 800 clamp(1.4rem, 4vw, 2rem)/1.15 var(--eye-display); }
+.eyewear-communication-content p { margin: 0; }
+.eyewear-communication-content img { display: block; inline-size: 100%; block-size: auto; border-radius: var(--eye-radius); }
+.eyewear-communication-close { justify-self: end; margin: 0; }
+.eyewear-communication-close button {
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border: 1px solid currentColor;
+    border-radius: var(--eye-pill);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font: 700 1.5rem/1 var(--eye-body);
+}
+.eyewear-communication-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--eye-gap-md); }
+.eyewear-communication-actions form { margin: 0; }
+.eyewear-communication-actions a:not(.eyewear-button) { color: inherit; text-decoration: underline; }
+.eyewear-communication-newsletter { background: var(--eye-custom-newsletter-bg, var(--eye-ink)); color: var(--eye-custom-newsletter-text, white); }
+.eyewear-communication-newsletter .eyewear-newsletter-form { display: grid; gap: var(--eye-gap-sm); }
+.eyewear-communication-dialog :focus-visible, .eyewear-privacy-notice :focus-visible {
+    outline-color: currentColor;
+    box-shadow: 0 0 0 2px #fff;
+}
+.eyewear-auth-marker { position: absolute; inline-size: 0; block-size: 0; overflow: hidden; }
+.eyewear-auth-marker.tray-hide { display: none; }

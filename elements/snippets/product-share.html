@@ -1,0 +1,16 @@
+{% import 'elements/snippets/navigation-urls.html' as urls %}
+{% set parts = product.link|default('')|split('#', 2)|first|split('?', 2) %}
+{% set cleanLink = parts[0] %}
+{% set publicQuery = [] %}
+{% for parameter in parts[1]|default('')|split('&') %}
+    {% if parameter matches '/^(?:loja|id|id_produto|idprod|idproduto)=[0-9]+$/i' %}
+        {% set publicQuery = publicQuery|merge([parameter]) %}
+    {% endif %}
+{% endfor %}
+{% if publicQuery %}{% set cleanLink = cleanLink ~ '?' ~ publicQuery|join('&') %}{% endif %}
+{% set origin = urls.destination(store.url|default(''), true)|trim %}
+{% set target = cleanLink starts with '/' and origin ? origin|trim('/') ~ cleanLink : cleanLink %}
+{% set url = urls.destination(target, true)|trim %}
+{% if url %}
+    <a class="eyewear-pdp-share-email" href="mailto:?subject={{ product.name|url_encode|e }}&amp;body={{ url|url_encode|e }}">Indicar por e-mail</a>
+{% endif %}

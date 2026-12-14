@@ -1,17 +1,13 @@
-{% if links.newsletter %}
+{% if links.newsletter|default('') and settings.eyewear_newsletter_footer|default('on') != 'off' %}
+    {% set title = settings.eyewear_newsletter_title|default('')|trim|default('Coleções e descontos no seu e-mail') %}
+    {% set subtitle = settings.eyewear_newsletter_subtitle|default('')|trim %}
     <section class="eyewear-newsletter" aria-labelledby="newsletter-title">
         <div class="eyewear-container eyewear-newsletter-inner">
-            <h2 id="newsletter-title">Coleções e descontos no seu e-mail</h2>
-            <form action="{{ links.newsletter|e }}" method="post">
-                <input type="hidden" name="loja" value="{{ store.id|e }}">
-                <label class="eyewear-visually-hidden" for="newsletter-name">Nome</label>
-                <input type="text" id="newsletter-name" name="name" autocomplete="name"
-                       placeholder="Seu nome">
-                <label class="eyewear-visually-hidden" for="newsletter-email">E-mail para receber novidades</label>
-                <input type="email" id="newsletter-email" name="email" autocomplete="email"
-                       placeholder="Seu e-mail" required>
-                <button class="eyewear-button" type="submit">Quero receber</button>
-            </form>
+            <div class="eyewear-newsletter-copy">
+                <h2 id="newsletter-title">{{ title|e }}</h2>
+                {% if subtitle %}<p>{{ subtitle|e }}</p>{% endif %}
+            </div>
+            {% element 'snippets/newsletter-form' {'formId': 'newsletter', 'buttonLabel': settings.eyewear_newsletter_cta|default('')|trim} %}
         </div>
     </section>
 {% endif %}

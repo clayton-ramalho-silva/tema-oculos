@@ -1,0 +1,27 @@
+{% set videoUrl = settings.eyewear_video_url|default('')|trim %}
+{% set videoId = '' %}
+{% set embedBase = '' %}
+{% if videoUrl matches '~^https://(?:www[.]|m[.])?youtube[.]com/watch[?]v=[A-Za-z0-9_-]{11}(?:[&#]|$)~' %}
+    {% set videoId = videoUrl|split('v=', 2)|last|slice(0, 11) %}
+    {% set embedBase = 'https://www.youtube-nocookie.com/embed/' %}
+{% elseif videoUrl matches '~^https://youtu[.]be/[A-Za-z0-9_-]{11}(?:[?#]|$)~' %}
+    {% set videoId = videoUrl|slice(17, 11) %}
+    {% set embedBase = 'https://www.youtube-nocookie.com/embed/' %}
+{% elseif videoUrl matches '~^https://(?:www[.])?vimeo[.]com/[0-9]{1,12}(?:[?#]|$)~' %}
+    {% set videoId = videoUrl|split('?')|first|split('#')|first|split('/')|last %}
+    {% set embedBase = 'https://player.vimeo.com/video/' %}
+{% endif %}
+{% if settings.eyewear_video_enabled|default('off') == 'on' and videoId and embedBase %}
+    {% set title = settings.eyewear_video_title|default('')|trim|default('Vídeo da loja') %}
+    {% set aspect = settings.eyewear_video_aspect|default('wide') == 'square' ? 'square' : 'wide' %}
+    <section class="eyewear-container eyewear-home-section" aria-labelledby="home-video-title" data-home-deferred>
+        <div class="eyewear-home-heading"><h2 id="home-video-title">{{ title|e }}</h2></div>
+        <div class="eyewear-home-video eyewear-home-video--{{ aspect }}" data-home-video{% if settings.eyewear_privacy_media_control|default('off') == 'on' %} data-home-video-consent{% endif %}>
+            <button class="eyewear-button" type="button" data-home-video-play="{{ (embedBase ~ videoId)|e }}" hidden>Carregar vídeo</button>
+        </div>
+        {% if settings.eyewear_privacy_media_control|default('off') == 'on' %}
+            <a class="eyewear-home-video-link" href="#eyewear-media-preferences" data-media-preferences-link>Configurar vídeos incorporados</a>
+        {% endif %}
+        <a class="eyewear-home-video-link" href="{{ (embedBase starts with 'https://player.vimeo.com' ? 'https://vimeo.com/' ~ videoId : 'https://www.youtube.com/watch?v=' ~ videoId)|e }}" rel="noopener noreferrer">Abrir vídeo no provedor</a>
+    </section>
+{% endif %}

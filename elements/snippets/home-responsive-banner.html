@@ -1,0 +1,20 @@
+{% set desktop = attribute(banners|default({}), desktopPosition)|default({}) %}
+{% set mobile = attribute(banners|default({}), mobilePosition)|default({}) %}
+{% set nativeDesktop = attribute(banner|default({}), desktopPosition)|default('') %}
+{% set nativeMobile = attribute(banner|default({}), mobilePosition)|default('') %}
+{% set hasDesktop = nativeDesktop or desktop.src|default('') or desktop.slides|default([]) %}
+{% set hasMobile = nativeMobile or mobile.src|default('') or mobile.slides|default([]) %}
+{% set usesNative = (nativeDesktop and (desktop.slides|default([]) or desktop.type|default('') == 'gallery' or not desktop.src|default('')))
+    or (nativeMobile and (mobile.slides|default([]) or mobile.type|default('') == 'gallery' or not mobile.src|default(''))) %}
+{% if hasDesktop and hasMobile and usesNative %}
+    {% element 'snippets/home-banner-slot' {'position': utils.is_mobile|default(false) ? mobilePosition : desktopPosition, 'query': '', 'fallbackLabel': fallbackLabel} %}
+{% elseif hasDesktop and hasMobile %}
+    <div class="eyewear-home-media--desktop">
+        {% element 'snippets/home-banner-slot' {'position': desktopPosition, 'query': '(min-width: 56rem)', 'fallbackLabel': fallbackLabel} %}
+    </div>
+    <div class="eyewear-home-media--mobile">
+        {% element 'snippets/home-banner-slot' {'position': mobilePosition, 'query': 'not all and (min-width: 56rem)', 'fallbackLabel': fallbackLabel} %}
+    </div>
+{% elseif hasDesktop or hasMobile %}
+    {% element 'snippets/home-banner-slot' {'position': hasDesktop ? desktopPosition : mobilePosition, 'query': '', 'fallbackLabel': fallbackLabel} %}
+{% endif %}

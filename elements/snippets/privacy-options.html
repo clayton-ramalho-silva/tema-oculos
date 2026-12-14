@@ -1,0 +1,34 @@
+{% import 'elements/snippets/navigation-urls.html' as urls %}
+{% set policy = urls.destination(settings.eyewear_privacy_policy_url|default(''), false)|trim %}
+{% set provider = urls.destination(settings.eyewear_privacy_preferences_url|default(''), false)|trim %}
+{% set withNotice = settings.eyewear_privacy_notice_enabled|default('off') == 'on' %}
+{% set mediaChoice = settings.eyewear_privacy_media_control|default('off') == 'on' %}
+{% if withNotice %}
+    <div class="eyewear-privacy-notice" data-privacy-notice>
+        <div class="eyewear-container eyewear-privacy-inner">
+            <p>{{ settings.eyewear_privacy_notice_text|default('')|trim|default('Consulte as informações de privacidade e as opções de mídia da loja.')|e }}</p>
+            <div class="eyewear-privacy-actions">
+                {% if policy or provider or mediaChoice %}<a href="#eyewear-privacy-options">Ver informações de privacidade</a>{% endif %}
+                <button type="button" data-privacy-dismiss hidden>{{ settings.eyewear_privacy_notice_button|default('')|trim|default('Fechar aviso')|e }}</button>
+            </div>
+        </div>
+    </div>
+{% endif %}
+{% if policy or provider or mediaChoice %}
+    <section class="eyewear-container eyewear-privacy-options" id="eyewear-privacy-options" aria-labelledby="eyewear-privacy-title">
+        <h2 id="eyewear-privacy-title">Privacidade</h2>
+        {% if policy %}<a href="{{ policy|e }}" rel="noopener noreferrer">Política de privacidade</a>{% endif %}
+        {% if provider %}<a href="{{ provider|e }}" rel="noopener noreferrer">Abrir central de privacidade da loja</a>{% endif %}
+        {% if mediaChoice %}
+            <details id="eyewear-media-preferences" data-media-preferences>
+                <summary>Preferências de vídeo</summary>
+                <p>Escolha se o tema pode carregar vídeos incorporados do YouTube e Vimeo. Ao carregar um vídeo, o provedor pode usar cookies. A escolha pode ser alterada neste painel.</p>
+                <div class="eyewear-privacy-actions" data-media-actions hidden>
+                    <button type="button" data-media-choice="deny" aria-pressed="false">Bloquear vídeos incorporados</button>
+                    <button type="button" data-media-choice="allow" aria-pressed="false">Permitir vídeos incorporados</button>
+                </div>
+                <p role="status" data-media-status></p>
+            </details>
+        {% endif %}
+    </section>
+{% endif %}

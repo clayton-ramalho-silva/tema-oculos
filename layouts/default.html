@@ -1,11 +1,38 @@
+{% import 'elements/snippets/catalog-options.html' as catalog %}
+{% set quoteScope = catalog.quote_scope(settings)|trim %}
+{% set mediaPrivacy = settings.eyewear_privacy_media_control|default('off') == 'on' %}
+{% set hasPrivacy = mediaPrivacy or settings.eyewear_privacy_notice_enabled|default('off') == 'on'
+    or settings.eyewear_privacy_policy_url|default('')|trim or settings.eyewear_privacy_preferences_url|default('')|trim %}
+{% set hasCommunication = pages.current in ['home', 'catalog', 'search']
+    and (settings.eyewear_popup_age_enabled|default('off') == 'on' or settings.eyewear_popup_notice_enabled|default('off') == 'on'
+        or settings.eyewear_popup_exit_enabled|default('off') == 'on'
+        or (settings.eyewear_newsletter_popup_enabled|default('off') == 'on' and links.newsletter|default(''))) %}
 <!doctype html>
-<html lang="{{ tray.lang|default('pt-BR')|e }}" data-store="{{ store.id|e }}">
+<html lang="{{ tray.lang|default('pt-BR')|e }}" data-store="{{ store.id|e }}"{% if quoteScope %} data-catalog-quote="{{ quoteScope|e }}"{% endif %}>
 <head>
     {{ html.charset() }}
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% if pages.current == 'home' %}
+        {% set optimizeMobile = settings.eyewear_performance_mobile|default('off') == 'on' %}
+        {% set optimizeDesktop = settings.eyewear_performance_desktop|default('off') == 'on' %}
+        {% if optimizeMobile or optimizeDesktop %}
+            {% set viewport = optimizeMobile and optimizeDesktop ? '' : (optimizeDesktop ? '(min-width: 56rem)' : '(width < 56rem)') %}
+            <link rel="preload" href="{{ asset('css/fonts/montserrat-latin.woff2') }}" as="font" type="font/woff2" crossorigin{% if viewport %} media="{{ viewport|e }}"{% endif %}>
+            <link rel="preload" href="{{ asset('css/fonts/chivo-latin.woff2') }}" as="font" type="font/woff2" crossorigin{% if viewport %} media="{{ viewport|e }}"{% endif %}>
+        {% endif %}
+    {% endif %}
+    <script>
+        window.theme = window.theme || {};
+        if (typeof window.theme.updateCartTotal !== 'function') {
+            window.theme.updateCartTotal = function () {
+                document.documentElement.dispatchEvent(new Event('eyewear:cart-preview-updated'));
+            };
+        }
+    </script>
     {{ tray.meta }}
     {{ googleTagManager.header(pages.current, tagManagerData) }}
     {{ tray.styles }}
+    {% element 'snippets/theme-fonts' %}
     <link rel="stylesheet" href="{{ asset('css/main.css') }}">
     <link rel="stylesheet" href="{{ asset('css/cart.css') }}">
     {% if pages.current == 'home' %}
@@ -15,6 +42,8 @@
     {% elseif pages.current == 'product' %}
         <link rel="stylesheet" href="{{ asset('css/product.css') }}">
     {% endif %}
+    {% element 'snippets/theme-colors' %}
+    {% if hasPrivacy or hasCommunication %}<link rel="stylesheet" href="{{ asset('css/communication.css') }}">{% endif %}
 </head>
 {% set palette = settings.eyewear_palette|default('vermelho') %}
 <body class="eyewear{% if pages.current == 'home' %} eyewear-on-home{% endif %}{% if palette in ['petroleo', 'ameixa'] %} eyewear-palette-{{ palette|e }}{% endif %}" id="topo">
@@ -29,7 +58,10 @@
     </main>
 
     {% element 'footer' %}
-    {% element 'snippets/cart' %}
+    {% if hasPrivacy %}{% element 'snippets/privacy-options' %}{% endif %}
+    {% if hasCommunication %}{% element 'snippets/communication' %}{% endif %}
+    {% element 'snippets/contact-shortcuts' %}
+    {% if settings.eyewear_header_cart_mode|default('drawer') != 'native' %}{% element 'snippets/cart' %}{% endif %}
     {% element 'snippets/modal' %}
     {% element 'snippets/pageview' %}
 
@@ -39,7 +71,14 @@
         '1': tray.paths.js ~ 'init.js?' ~ utils.assets_version
     }) }}
     <script src="{{ asset('js/main.js') }}" defer></script>
-    <script src="{{ asset('js/cart.js') }}" defer></script>
+    {% if hasPrivacy or hasCommunication %}<script src="{{ asset('js/communication.js') }}" defer></script>{% endif %}
+    {% if settings.eyewear_header_cart_mode|default('drawer') != 'native' %}
+        <script src="{{ asset('js/cart.js') }}" defer></script>
+    {% endif %}
+    {% if settings.eyewear_card_show_deadline|default('off') == 'on' or settings.eyewear_card_show_savings|default('off') == 'on'
+        or settings.eyewear_pdp_show_deadline|default('off') == 'on' %}
+        <script src="{{ asset('js/promotion.js') }}" defer></script>
+    {% endif %}
     {% if pages.current == 'home' %}
         <script src="{{ asset('js/home.js') }}" defer></script>
     {% elseif pages.current in ['catalog', 'search'] %}

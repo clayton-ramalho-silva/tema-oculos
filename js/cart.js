@@ -21,6 +21,9 @@
         maximumFractionDigits: 2
     });
     const parser = document.createElement('template');
+    const quoteScope = root.dataset.catalogQuote || '';
+    const quoteItems = new Set(quoteScope.split(','));
+    const quoteProduct = (productId) => quoteScope === 'all' || quoteItems.has(productId);
 
     let returnFocus;
     let readVersion = 0;
@@ -210,7 +213,7 @@
         recommendations.hidden = true;
         suggestions.replaceChildren();
         const store = id(root.dataset.store);
-        const names = [...new Set(rows.map(({ baseName }) => baseName).filter(Boolean))].slice(0, 2);
+        const names = [...new Set(rows.filter(({ product }) => !quoteProduct(product)).map(({ baseName }) => baseName).filter(Boolean))].slice(0, 2);
         if (!store || !names.length) return;
 
         const query = new URLSearchParams(names.map((name, index) => [`related_product_${index + 1}`, name]));
@@ -231,7 +234,7 @@
                 link.append(imageNode(product.images?.[0]), element('span', '', plainText(product.name)));
                 const row = element('li', 'eyewear-cart-suggestion');
                 row.append(link);
-                if (!identifiedCustomer() && product.has_variation === false
+                if (!identifiedCustomer() && !quoteProduct(productId) && product.has_variation === false
                     && product.is_kit === false && product.has_additional_info === false) {
                     const add = element('button', 'eyewear-button', 'Adicionar');
                     add.type = 'button';
@@ -398,7 +401,7 @@
         const refocus = drawer.contains(button) && button === document.activeElement;
         if (!product) return;
         function openProduct() { if (productLink) window.location.assign(productLink); }
-        if (!sessionId || identifiedCustomer()) {
+        if (!sessionId || identifiedCustomer() || quoteProduct(product)) {
             openProduct();
             return;
         }
@@ -475,6 +478,7 @@
         if (!writing) refresh({ loading: true });
     }).observe(root, { attributes: true, attributeFilter: ['data-session'] });
     root.addEventListener('tray-session-loaded', updateCapabilities);
+    root.addEventListener('eyewear:cart-preview-updated', syncCart);
     window.addEventListener('pageshow', (event) => { if (event.persisted) syncCart(); });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncCart(); });
 
@@ -485,8 +489,5 @@
     ];
     if (typeof window.jQuery === 'function') window.jQuery(document).on(previewEvents.join(' '), syncCart);
 
-    // The original AJAX layout calls this callback when the native preview is rendered.
-    window.theme ||= {};
-    if (typeof window.theme.updateCartTotal !== 'function') window.theme.updateCartTotal = syncCart;
     updateCapabilities();
 })();

@@ -49,6 +49,7 @@
     if (!toggle || !panel) return;
 
     const desktop = window.matchMedia('(min-width: 56rem)');
+    const above = Boolean(form.querySelector('[data-listing-filters-above]'));
     function showFilters(open) {
         if (!open && panel.contains(document.activeElement)) toggle.focus();
         panel.hidden = !open;
@@ -56,7 +57,7 @@
     }
 
     toggle.addEventListener('click', () => showFilters(panel.hidden));
-    desktop.addEventListener('change', () => showFilters(desktop.matches));
-    showFilters(desktop.matches);
+    if (!above) desktop.addEventListener('change', () => showFilters(desktop.matches));
+    showFilters(above ? panel.querySelector('input:checked') !== null : desktop.matches);
     toggle.hidden = false;
 })();

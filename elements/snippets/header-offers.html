@@ -1,0 +1,13 @@
+{% import 'elements/snippets/navigation-urls.html' as urls %}
+{% set text = settings.eyewear_offer_text|default('')|trim %}
+{% set cta = settings.eyewear_offer_cta_label|default('')|trim %}
+{% set configuredUrl = urls.destination(settings.eyewear_offer_cta_url|default(''), false)|trim %}
+{% set destination = configuredUrl|default(links.search_offer|default('')) %}
+{% if (destination or text) and settings.eyewear_offers_bar|default('on') != 'off' %}
+    <div class="eyewear-announcement">
+        {% if text %}<span>{{ text|e }}</span>{% endif %}
+        {% if destination %}
+            <a href="{{ destination|e }}"{% if configuredUrl %} rel="noopener noreferrer"{% endif %}>{{ cta|default(text ? 'Ver ofertas' : 'Confira as ofertas da loja')|e }}</a>
+        {% endif %}
+    </div>
+{% endif %}

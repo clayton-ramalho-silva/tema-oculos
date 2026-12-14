@@ -1,0 +1,22 @@
+{% set tokens = [
+    'general_bg', 'general_surface', 'general_text', 'general_muted', 'general_accent',
+    'header_bg', 'header_text', 'bag_bg', 'bag_text',
+    'menu_bg', 'menu_text', 'submenu_bg', 'submenu_text',
+    'product_price', 'product_old_price', 'product_cta_bg', 'product_cta_text',
+    'newsletter_bg', 'newsletter_text', 'newsletter_field_bg', 'newsletter_field_text',
+    'newsletter_cta_bg', 'newsletter_cta_text',
+    'reviews_bg', 'reviews_text', 'footer_bg', 'footer_text', 'footer_link',
+    'offer_bg', 'offer_text', 'tracking_bg', 'tracking_text', 'product_offer_bg', 'product_offer_text',
+    'privacy_bg', 'privacy_text', 'privacy_button_bg', 'privacy_button_text',
+    'operation_bg', 'operation_text'
+] %}
+{% set declarations = [] %}
+{% for token in tokens %}
+    {% set color = settings['eyewear_color_' ~ token]|default('')|trim %}
+    {% if color matches '/^#[0-9a-fA-F]{6}$/' %}
+        {% set declarations = declarations|merge(['--eye-custom-' ~ token|replace({'_': '-'}) ~ ':' ~ color]) %}
+    {% endif %}
+{% endfor %}
+{% if declarations %}
+    <style>.eyewear { {{ declarations|join(';')|raw }}; }</style>
+{% endif %}

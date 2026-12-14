@@ -1,0 +1,17 @@
+{% if icon in ['diamond', 'cart', 'eye', 'heart', 'basket', 'bag'] %}
+    <svg class="eyewear-commerce-icon{% if iconClass|default('') %} {{ iconClass|e }}{% endif %}" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+        {% if icon == 'diamond' %}
+            <path d="M3 9l4-5h10l4 5-9 11zM3 9h18M9 9l3 11 3-11"/>
+        {% elseif icon == 'cart' %}
+            <path d="M2 4h3l3 11h10l3-7H6"/><circle cx="9" cy="19" r="1"/><circle cx="18" cy="19" r="1"/>
+        {% elseif icon == 'eye' %}
+            <path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/>
+        {% elseif icon == 'heart' %}
+            <path d="M12 20 4 12a4.5 4.5 0 0 1 6.4-6.4L12 7.2l1.6-1.6A4.5 4.5 0 0 1 20 12z"/>
+        {% elseif icon == 'basket' %}
+            <path d="M3 10h18l-2 10H5zM7 10l3-6m7 6-3-6m-4 9 1 4m3-4-1 4"/>
+        {% else %}
+            <path d="M5 8h14l1 13H4L5 8Zm3 2V7a4 4 0 0 1 8 0v3"/>
+        {% endif %}
+    </svg>
+{% endif %}

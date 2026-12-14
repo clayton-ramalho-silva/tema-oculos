@@ -1,0 +1,35 @@
+{% set headingId = 'home-' ~ showcaseKey ~ '-title' %}
+{% set collectionChoices = {} %}
+{% for product in showcaseProducts %}
+    {% set collection = productCollections['category-' ~ product.category_id|default('')]|default(null) %}
+    {% if collection %}
+        {% set collectionChoices = collectionChoices|merge({('category-' ~ collection.id): collection}) %}
+    {% endif %}
+{% endfor %}
+{% set showcaseMedia %}{% if showMedia %}{% element 'snippets/home-responsive-banner' {'desktopPosition': desktopPosition, 'mobilePosition': mobilePosition, 'fallbackLabel': showcaseTitle} %}{% endif %}{% endset %}
+{% if showcaseProducts or showcaseMedia|trim %}
+    <section class="eyewear-container eyewear-home-section" aria-labelledby="{{ headingId|e }}"{% if collectionChoices and showcaseProducts|length > 1 %} data-collection-showcase{% endif %}>
+        <div class="eyewear-home-heading">
+            <h2 id="{{ headingId|e }}">{{ showcaseTitle|e }}</h2>
+            {% if showcaseProducts and showcaseLink %}<a href="{{ showcaseLink|e }}">{{ showcaseLinkLabel|e }}</a>{% endif %}
+        </div>
+        {% if showcaseMedia|trim %}<div class="eyewear-home-campaign">{{ showcaseMedia }}</div>{% endif %}
+        {% if collectionChoices and showcaseProducts|length > 1 %}
+            <div class="eyewear-home-collections" role="group" aria-label="Selecionar coleção" data-collection-buttons hidden>
+                <button type="button" aria-pressed="true" data-collection="">Todas</button>
+                {% for collection in collectionChoices %}
+                    <button type="button" aria-pressed="false" data-collection="{{ collection.id|e }}">{{ collection.name|e }}</button>
+                {% endfor %}
+            </div>
+            <p class="eyewear-visually-hidden" role="status" data-collection-status></p>
+        {% endif %}
+        {% if showcaseProducts %}
+            <ul class="eyewear-home-products" aria-labelledby="{{ headingId|e }}">
+                {% for product in showcaseProducts %}
+                    {% set collection = productCollections['category-' ~ product.category_id|default('')]|default(null) %}
+                    <li{% if collection %} data-product-collection="{{ collection.id|e }}"{% endif %}>{% element 'snippets/product-card' {'product': product} %}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </section>
+{% endif %}
