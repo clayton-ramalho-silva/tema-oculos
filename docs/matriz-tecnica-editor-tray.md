@@ -168,3 +168,17 @@ Medições do Lighthouse na réplica da home, com três execuções por combina�
 O modo otimizado reduziu o tempo de bloqueio móvel na réplica. A pontuação mediana de desempenho se manteve. O CLS móvel permaneceu em aproximadamente 0,17. Repetir as medições no tema inativo com o CDN, as imagens e os aplicativos da loja e verificar o deslocamento visual no mobile. [Google Lighthouse](https://partners.tray.com.br/themes/homologacao/requerimentos/google-lighthouse)
 
 [Carregamento da home](https://partners.tray.com.br/themes/construindo-seu-template/otimizar-e-medir/carregamento-na-home) · [Função asset()](https://partners.tray.com.br/themes/construindo-seu-template/referencias/funcoes/asset) · [Transferência de configurações](https://basedeconhecimento.tray.com.br/hc/pt-br/articles/6740948430619-Como-atualizar-o-seu-tema-sem-perder-as-configura%C3%A7%C3%B5es) · [Cadastro de banners](https://basedeconhecimento.tray.com.br/hc/pt-br/articles/6743567784603-Como-cadastrar-banners-em-sua-loja) · [Orientação sobre interrupção da operação](https://basedeconhecimento.tray.com.br/hc/pt-br/articles/22130373851163-Como-pausar-a-minha-loja)
+
+## Validação integrada da Fase 8
+
+| Fase | Evidência integrada | Aceite na Tray |
+| --- | --- | --- |
+| 1 · Editor | 269 chaves verificadas nos dois modelos. Configuração vazia, legada e padrão renderizadas. Alterações cruzadas reabertas no simulador. | Salvar, cronometrar e reabrir o Studio, inclusive com arquivos. |
+| 2 · Loja e cores | Identidade e paleta aparecem com os valores simulados. Teclado e validação automatizada no editor. | Conferir logos, favicon, contatos, cores e destinos aprovados. |
+| 3 · Home e mídia | Comparação visual desktop/mobile, carrossel com imagens distintas por viewport e vídeo condicionado à preferência. | Configurar mídia licenciada e dados da ótica em todas as posições usadas. |
+| 4 · Navegação e atendimento | Busca e carrinho permanecem utilizáveis sem JavaScript. A sacola local recebeu a resposta vazia e devolveu o foco ao fechar. | Validar rastreio, atendimento, login e menus com catálogo e sessão reais. |
+| 5 · Catálogo e compra | Faceta e ordenação serializadas, busca vazia, produto restrito sem oferta JSON-LD e kit com controle simulado. POST local sem JavaScript. | Testar preços, compra, variantes, kit, order bump, frete e checkout com as configurações e os perfis reais. |
+| 6 · Comunicação e privacidade | Prioridade do aviso de idade, Escape e retirada do player quando a escolha passa para bloqueio. | Conferir inscrição na newsletter, segmentação, política, aplicativos e tags. |
+| 7 · Operação e portabilidade | Backup de 251 campos aplicado e desfeito em uma segunda réplica, com os perfis de desempenho da Fase 7 documentados. | Salvar, reabrir, validar imagens e repetir comparação de desempenho na loja de teste. |
+
+A [lista de homologação](checklist-homologacao.md) registra a coleta pública de 14 de dezembro, as verificações de acessibilidade e layout, e os requisitos reservados ao ambiente autenticado.

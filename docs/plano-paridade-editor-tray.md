@@ -128,4 +128,8 @@ A aprovação autorizou o trabalho de contrato e validação. A [matriz técnica
 - O backup JSON versionado exporta os controles de texto e seleção do tema, permite revisar o antes e o depois, valida todos os campos antes de aplicar e oferece reversão no editor aberto. O lojista grava pelo botão Salvar da Tray. Uploads usam os campos nativos e banners usam o cadastro da Tray.
 - A [matriz técnica](matriz-tecnica-editor-tray.md) registra os testes, o caminho oficial para transferência de arquivos e as verificações pendentes no tema inativo.
 
-A Fase 8 permanece aguardando aprovação.
+## Resultado da Fase 8
+
+- A validação integrada cobriu a réplica do Studio e os fluxos de home, categoria, busca, produto e sacola, além dos caminhos essenciais sem JavaScript. A prévia pública foi consultada em leitura e serviu o mesmo arquivo JavaScript da home que a branch.
+- O [manual](manual.html) apresenta os caminhos dos dois menus da Tray, as responsabilidades da equipe de tema, catálogo e operação e o procedimento de reversão. O [checklist de homologação](checklist-homologacao.md) reúne os testes, as metas oficiais e as pendências por cenário.
+- A submissão permanece pendente de validação no Studio autenticado, catálogo demonstrativo de ótica, compra de teste, navegadores e tecnologias assistivas da matriz, entrega das fontes e dos componentes ausentes na prévia e nova medição de melhores práticas e SEO.
