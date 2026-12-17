@@ -1,33 +1,39 @@
 {% if settings.eyewear_brands_enabled|default('off') == 'on' and links.search_by_brand|default('') %}
-    {% set selection = settings.eyewear_brand_ids|default('')|trim %}
-    {% set allBrands = selection ? Brands({'no_paging': 1}) : Brands() %}
+    {% set format = settings.eyewear_brands_format|default('name_logo') %}
+    {% set orderedIds = settings.eyewear_brand_ids|default('')|trim %}
+    {% set slotIds = [] %}
+    {% set logoById = {} %}
+    {% for slot in 1..15 %}
+        {% set id = settings['eyewear_brand_logo_' ~ slot ~ '_id']|default('')|trim %}
+        {% if id matches '/^[0-9]+$/' %}
+            {% set slotIds = slotIds|merge([id]) %}
+            {% set logo = settings['eyewear_brand_logo_' ~ slot ~ '_file']|default('')|trim %}
+            {% if logo matches '~^/?img/(?:[a-z0-9_-]+/)*[a-z0-9_-]+(?:[.][a-z0-9_-]+)*[.](?:png|jpe?g)$~i' %}
+                {% set logoById = logoById|merge({('id-' ~ id): logo}) %}
+            {% endif %}
+        {% endif %}
+    {% endfor %}
+    {% set selection = slotIds %}
+    {% if orderedIds %}
+        {% set selection = orderedIds|split(',')|slice(0, 15) %}
+    {% endif %}
     {% set chosen = [] %}
     {% if selection %}
         {% set brandIndex = {} %}
-        {% for brand in allBrands %}
+        {% for brand in Brands({'no_paging': 1}) %}
             {% set brandIndex = brandIndex|merge({('id-' ~ brand.id): brand}) %}
         {% endfor %}
         {% set seen = [] %}
-        {% for rawId in selection|split(',')|slice(0, 15) %}
+        {% for rawId in selection %}
             {% set id = rawId|trim %}
             {% set brand = brandIndex['id-' ~ id]|default(null) %}
-            {% if brand and id not in seen %}
+            {% if brand and id not in seen and (format != 'logo' or logoById['id-' ~ id]|default('')) %}
                 {% set chosen = chosen|merge([brand]) %}
                 {% set seen = seen|merge([id]) %}
             {% endif %}
         {% endfor %}
-    {% else %}
-        {% set chosen = allBrands|slice(0, 15) %}
     {% endif %}
     {% if chosen %}
-        {% set logoById = {} %}
-        {% for slot in 1..15 %}
-            {% set id = settings['eyewear_brand_logo_' ~ slot ~ '_id']|default('')|trim %}
-            {% set logo = settings['eyewear_brand_logo_' ~ slot ~ '_file']|default('')|trim %}
-            {% if id matches '/^[0-9]+$/' and logo matches '~^/?img/(?:[a-z0-9_-]+/)*[a-z0-9_-]+[.](?:png|jpe?g)$~i' %}
-                {% set logoById = logoById|merge({('id-' ~ id): logo}) %}
-            {% endif %}
-        {% endfor %}
         <section class="eyewear-container eyewear-home-section" aria-labelledby="home-brands-title">
             <div class="eyewear-home-heading"><h2 id="home-brands-title">Marcas da loja</h2></div>
             <ul class="eyewear-home-brands{% if settings.eyewear_brands_alignment|default('start') == 'center' %} eyewear-home-brands--center{% endif %}">
@@ -35,8 +41,10 @@
                     {% set logo = logoById['id-' ~ brand.id]|default('') %}
                     <li>
                         <a href="{{ (links.search_by_brand ~ brand.name|url_encode)|e }}">
-                            {% if logo %}<img src="{{ asset(logo)|e }}" alt="" loading="lazy" decoding="async">{% endif %}
-                            {{ brand.name|e }}
+                            {% if logo and format != 'name' %}
+                                <img src="{{ asset(logo)|e }}" alt="{{ (format == 'logo' ? brand.name : '')|e }}" loading="lazy" decoding="async">
+                            {% endif %}
+                            {% if format != 'logo' %}<span>{{ brand.name|e }}</span>{% endif %}
                         </a>
                     </li>
                 {% endfor %}
