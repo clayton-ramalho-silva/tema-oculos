@@ -113,3 +113,28 @@
         {% if share %}<div class="eyewear-pdp-native eyewear-pdp-share" role="group" aria-label="Compartilhar produto">{{ share }}</div>{% endif %}
     {% endif %}
 {% endif %}
+
+{% set paymentUrl = productTabs.payment_methods.url|default('')|trim %}
+{% set paymentOptions = product.payment_option_details|default([]) %}
+{% if pricing and ('showPaymentMethods' in pricing or (canBuy and (paymentUrl or paymentOptions))) %}
+    <details id="formaPagto" class="eyewear-pdp-payment" data-product-payment{% if paymentUrl %} data-payment-url="{{ paymentUrl|e }}"{% endif %}>
+        <summary>Formas de pagamento</summary>
+        <div class="eyewear-pdp-payment-body">
+            <p data-payment-status role="status" hidden></p>
+            <div id="formasPagto" data-payment-content></div>
+            <div data-payment-fallback>
+                <ul class="eyewear-pdp-payment-options">
+                    {% for option in paymentOptions %}
+                        {% if option.display_name|default('') and option.value|default(0) > 0 and option.plots|default(0) >= 1 %}
+                            <li>
+                                <strong>{{ option.display_name|e }}</strong>
+                                <span>{% if option.plots > 1 %}{{ option.plots|e }}× de {% endif %}{{ settings.currency|default('R$')|e }} {{ option.value|currency }}</span>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+                </ul>
+                <p>Consulte as condições disponíveis no checkout.</p>
+            </div>
+        </div>
+    </details>
+{% endif %}

@@ -18,34 +18,38 @@
         {% include 'elements/snippets/product-gallery.html' ignore missing %}
 
         <section class="eyewear-pdp-info{% if settings.eyewear_pdp_layout|default('start') == 'center' %} eyewear-pdp-info--center{% endif %}" aria-labelledby="product-title">
-            {% if reference or product.new|default(false) or product.featured|default(false) or product.free_shipping|default(false) or extraBadge %}
-                <div class="eyewear-pdp-identity">
-                    {% if reference %}<p class="eyewear-pdp-reference">Ref. <span>{{ reference|e }}</span></p>{% endif %}
-                    {% if product.new|default(false) or product.featured|default(false) or product.free_shipping|default(false) or extraBadge %}
-                        <ul class="eyewear-pdp-badges" aria-label="Selos do produto">
-                            {% if product.new|default(false) %}<li>Lançamento</li>{% endif %}
-                            {% if product.featured|default(false) %}<li>Destaque</li>{% endif %}
-                            {% if product.free_shipping|default(false) %}<li>Frete grátis</li>{% endif %}
-                            {% if extraBadge %}<li>{{ extraBadge }}</li>{% endif %}
-                        </ul>
-                    {% endif %}
-                </div>
-            {% endif %}
+            <div class="eyewear-pdp-summary">
+                {% if reference or product.new|default(false) or product.featured|default(false) or product.free_shipping|default(false) or extraBadge %}
+                    <div class="eyewear-pdp-identity">
+                        {% if reference %}<p class="eyewear-pdp-reference">Ref. <span>{{ reference|e }}</span></p>{% endif %}
+                        {% if product.new|default(false) or product.featured|default(false) or product.free_shipping|default(false) or extraBadge %}
+                            <ul class="eyewear-pdp-badges" aria-label="Selos do produto">
+                                {% if product.new|default(false) %}<li>Lançamento</li>{% endif %}
+                                {% if product.featured|default(false) %}<li>Destaque</li>{% endif %}
+                                {% if product.free_shipping|default(false) %}<li>Frete grátis</li>{% endif %}
+                                {% if extraBadge %}<li>{{ extraBadge }}</li>{% endif %}
+                            </ul>
+                        {% endif %}
+                    </div>
+                {% endif %}
 
-            <h1 id="product-title">{{ product.name|e }}</h1>
+                <h1 id="product-title">{{ product.name|e }}</h1>
 
-            {% if reviewsEnabled and reviewCount > 0 %}
-                <a class="eyewear-pdp-rating" href="#pdp-reviews">
-                    <span aria-hidden="true">★</span> {{ product.ranking.rating|default(0)|number_format(1, ',', '') }}
-                    · {{ reviewCount|e }} {{ reviewCount == 1 ? 'avaliação' : 'avaliações' }}
-                </a>
-            {% endif %}
+                {% if reviewsEnabled and reviewCount > 0 %}
+                    <a class="eyewear-pdp-rating" href="#pdp-reviews">
+                        <span aria-hidden="true">★</span> {{ product.ranking.rating|default(0)|number_format(1, ',', '') }}
+                        · {{ reviewCount|e }} {{ reviewCount == 1 ? 'avaliação' : 'avaliações' }}
+                    </a>
+                {% endif %}
+            </div>
             {% if promotionBanner %}<div class="eyewear-pdp-promotion">{{ promotionBanner }}</div>{% endif %}
 
             {% element 'snippets/product-buy' {'canBuy': canBuy, 'quoteProduct': quoteProduct, 'shareMode': shareMode} %}
             {% if shareMode == 'email' %}{% element 'snippets/product-share' %}{% endif %}
         </section>
     </div>
+
+    {% include 'elements/snippets/product-details.html' ignore missing %}
 
     {% if canBuy %}
         {% set bundle = productHelper.bundle() %}
@@ -56,8 +60,6 @@
             </section>
         {% endif %}
     {% endif %}
-
-    {% include 'elements/snippets/product-details.html' ignore missing %}
 
     {% set related = [] %}
     {% for item in settings.eyewear_pdp_related|default('native') != 'off' ? product.related_products|default([]) : [] %}
