@@ -711,8 +711,20 @@
     pointer-events: auto;
 }
 .eyewear-shortcuts a:hover { text-decoration: underline; }
+.eyewear-shortcuts .eyewear-shortcut-whatsapp {
+    box-sizing: border-box;
+    justify-content: center;
+    inline-size: 3.25rem;
+    block-size: 3.25rem;
+    padding: 0;
+    background: #25d366;
+    box-shadow: 0 2px 6px rgb(0 0 0 / .22);
+}
+.eyewear-shortcut-whatsapp img { display: block; }
+.eyewear-shortcuts .eyewear-shortcut-whatsapp:hover { background: #20c45d; }
 .eyewear:has(dialog[open], .modal.in, .modal.show, .eyewear-pdp-shipping:focus-within) .eyewear-shortcuts { display: none; }
 .eyewear:has(.eyewear-shortcuts) .eyewear-footer-bottom { padding-block-end: 3rem; }
+.eyewear:has(.eyewear-shortcut-whatsapp) .eyewear-footer-bottom { padding-block-end: 4rem; }
 
 .eyewear-commerce-icon {
     inline-size: 1.15em;

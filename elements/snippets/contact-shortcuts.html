@@ -10,7 +10,11 @@
 {% set backToTop = settings.eyewear_floating_back_to_top|default('footer') == 'floating' %}
 {% if whatsapp or instagram or backToTop %}
     <nav class="eyewear-shortcuts{% if settings.eyewear_social_shortcut_position|default('right') == 'left' %} eyewear-shortcuts--left{% endif %}" aria-label="Atalhos da loja">
-        {% if whatsapp %}<a href="{{ whatsapp|e }}" rel="noopener noreferrer">WhatsApp</a>{% endif %}
+        {% if whatsapp %}
+            <a class="eyewear-shortcut-whatsapp" href="{{ whatsapp|e }}" rel="noopener noreferrer" aria-label="Fale pelo WhatsApp">
+                <img src="{{ asset('img/whatsapp-glyph.svg')|e }}" alt="" width="28" height="28">
+            </a>
+        {% endif %}
         {% if instagram %}<a href="{{ instagram|e }}" rel="noopener noreferrer">Instagram</a>{% endif %}
         {% if backToTop %}<a href="#topo">Voltar ao topo <span aria-hidden="true">↑</span></a>{% endif %}
     </nav>

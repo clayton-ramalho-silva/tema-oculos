@@ -197,16 +197,31 @@
                     {% if comparisonEnabled %}
                         <a class="eyewear-listing-compare-link" href="{{ links.compare|e }}">Ver comparação</a>
                     {% endif %}
-                    {% if orderOptions and (not listingIsSearch or currentProducts) %}
-                        <div class="eyewear-listing-sort">
-                            <label for="listing-sort">Ordenar por</label>
-                            <select name="order" id="listing-sort">
-                                <option value="">Padrão da loja</option>
-                                {% for option in orderOptions %}
-                                    <option value="{{ option.value|e }}"{% if selectedOrder is not empty and selectedOrder == option.value %} selected{% endif %}>{{ option.name|e }}</option>
-                                {% endfor %}
-                            </select>
-                            <button type="submit" class="eyewear-listing-apply">Ordenar</button>
+                    {% set showSort = orderOptions and (not listingIsSearch or currentProducts) %}
+                    {% if showSort or currentProducts %}
+                        <div class="eyewear-listing-order-tools">
+                            {% if showSort %}
+                                <div class="eyewear-listing-sort">
+                                    <label for="listing-sort">Ordenar por</label>
+                                    <select name="order" id="listing-sort">
+                                        <option value="">Padrão da loja</option>
+                                        {% for option in orderOptions %}
+                                            <option value="{{ option.value|e }}"{% if selectedOrder is not empty and selectedOrder == option.value %} selected{% endif %}>{{ option.name|e }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit" class="eyewear-listing-apply">Ordenar</button>
+                                </div>
+                            {% endif %}
+                            {% if currentProducts %}
+                                <div class="eyewear-listing-view" role="group" aria-label="Visualização dos produtos" data-listing-view hidden>
+                                    <button type="button" class="eyewear-listing-apply" aria-label="Exibir em grade" aria-pressed="{{ listView ? 'false' : 'true' }}" aria-controls="listing-products" data-view="grid">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>
+                                    </button>
+                                    <button type="button" class="eyewear-listing-apply" aria-label="Exibir em lista" aria-pressed="{{ listView ? 'true' : 'false' }}" aria-controls="listing-products" data-view="list">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h2m4 0h10M4 12h2m4 0h10M4 18h2m4 0h10"/></svg>
+                                    </button>
+                                </div>
+                            {% endif %}
                         </div>
                     {% elseif listingIsSearch and selectedOrder is not empty %}
                         <input type="hidden" name="order" value="{{ selectedOrder|e }}">
@@ -229,7 +244,7 @@
             <section class="eyewear-listing-results" aria-labelledby="listing-results-title">
                 <h2 id="listing-results-title" class="eyewear-visually-hidden">Produtos</h2>
                 {% if currentProducts %}
-                    <ul class="eyewear-listing-products{% if listView %} eyewear-listing-products--rows{% endif %}">
+                    <ul id="listing-products" class="eyewear-listing-products{% if listView %} eyewear-listing-products--rows{% endif %}">
                         {% for product in currentProducts %}
                             <li class="eyewear-listing-item">
                                 {% element 'snippets/product-card' {'product': product} %}

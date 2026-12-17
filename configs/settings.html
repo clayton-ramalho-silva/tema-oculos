@@ -2125,11 +2125,13 @@
                     <div class="editor-stack editor-split editor-split-equal">
                         <div class="editor-field">
                             <label for="eyewear-header-contact-mode">Apresentação do atendimento</label>
-                            <select id="eyewear-header-contact-mode" name="eyewear_header_contact_mode">
-                                <option value="link">Link da Tray</option>
+                            <select id="eyewear-header-contact-mode" name="eyewear_header_contact_mode" aria-describedby="eyewear-header-contact-mode-help">
+                                <option value="link">Automático</option>
                                 <option value="expanded">Painel com canais da loja</option>
+                                <option value="native">Só link da Tray</option>
                                 <option value="off">Ocultar no cabeçalho</option>
                             </select>
+                            <p class="editor-note" id="eyewear-header-contact-mode-help">Em Automático, o cabeçalho abre os contatos e endereços preenchidos abaixo. Sem dados, o atendimento leva à página da Tray.</p>
                         </div>
                         <div class="editor-field">
                             <label for="eyewear-header-search-label">Texto da barra de busca</label>
@@ -2164,12 +2166,12 @@
                         <div class="editor-field">
                             <label for="eyewear-contact-whatsapp-1">WhatsApp principal</label>
                             <input type="text" id="eyewear-contact-whatsapp-1" name="eyewear_contact_whatsapp_1" maxlength="32" inputmode="tel" aria-describedby="eyewear-contact-whatsapp-1-help">
-                            <p class="editor-note" id="eyewear-contact-whatsapp-1-help">Informe o número internacional com DDI e DDD.</p>
+                            <p class="editor-note" id="eyewear-contact-whatsapp-1-help">Para números do Brasil, informe o DDD e o número. Para outros países, comece com + e o DDI.</p>
                         </div>
                         <div class="editor-field">
                             <label for="eyewear-contact-whatsapp-2">WhatsApp alternativo</label>
                             <input type="text" id="eyewear-contact-whatsapp-2" name="eyewear_contact_whatsapp_2" maxlength="32" inputmode="tel" aria-describedby="eyewear-contact-whatsapp-2-help">
-                            <p class="editor-note" id="eyewear-contact-whatsapp-2-help">Informe o número internacional com DDI e DDD.</p>
+                            <p class="editor-note" id="eyewear-contact-whatsapp-2-help">Para números do Brasil, informe o DDD e o número. Para outros países, comece com + e o DDI.</p>
                         </div>
                         <div class="editor-field">
                             <label for="eyewear-contact-email">E-mail de atendimento</label>
@@ -2342,7 +2344,7 @@
                     </div>
                 </details>
                 <details class="editor-color-group">
-                    <summary>Redes sociais e atalhos</summary>
+                    <summary>Instagram</summary>
                     <div class="editor-stack editor-split editor-split-equal">
                         <div class="editor-field">
                             <label for="eyewear-home-instagram">Chamada de Instagram na página inicial</label>
@@ -2361,20 +2363,34 @@
                             <input type="text" id="eyewear-instagram-text" name="eyewear_instagram_text" maxlength="180">
                         </div>
                         <div class="editor-field">
-                            <label for="eyewear-floating-whatsapp">Atalho flutuante de WhatsApp</label>
-                            <select id="eyewear-floating-whatsapp" name="eyewear_floating_whatsapp" aria-describedby="eyewear-floating-whatsapp-help">
-                                <option value="off">Ocultar</option>
-                                <option value="on">Mostrar</option>
-                            </select>
-                            <p class="editor-note" id="eyewear-floating-whatsapp-help">Usa o primeiro número válido informado em Atendimento.</p>
-                        </div>
-                        <div class="editor-field">
                             <label for="eyewear-floating-instagram">Atalho flutuante de Instagram</label>
                             <select id="eyewear-floating-instagram" name="eyewear_floating_instagram">
                                 <option value="off">Ocultar</option>
                                 <option value="on">Mostrar</option>
                             </select>
                         </div>
+                    </div>
+                </details>
+                <details class="editor-color-group">
+                    <summary>WhatsApp</summary>
+                    <div class="editor-stack editor-split editor-split-equal">
+                        <div class="editor-field">
+                            <label for="eyewear-floating-whatsapp">Atalho flutuante de WhatsApp</label>
+                            <select id="eyewear-floating-whatsapp" name="eyewear_floating_whatsapp" aria-describedby="eyewear-floating-whatsapp-help">
+                                <option value="off">Ocultar</option>
+                                <option value="on">Mostrar</option>
+                            </select>
+                            <p class="editor-note" id="eyewear-floating-whatsapp-help">Usa o primeiro número válido em Cabeçalho e atendimento.</p>
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-social-shortcut-message">Mensagem inicial de WhatsApp</label>
+                            <input type="text" id="eyewear-social-shortcut-message" name="eyewear_social_shortcut_message" maxlength="180">
+                        </div>
+                    </div>
+                </details>
+                <details class="editor-color-group">
+                    <summary>Atalhos da loja</summary>
+                    <div class="editor-stack editor-split editor-split-equal">
                         <div class="editor-field">
                             <label for="eyewear-floating-back-to-top">Link para o início da página</label>
                             <select id="eyewear-floating-back-to-top" name="eyewear_floating_back_to_top">
@@ -2389,10 +2405,6 @@
                                 <option value="right">Direita</option>
                                 <option value="left">Esquerda</option>
                             </select>
-                        </div>
-                        <div class="editor-field">
-                            <label for="eyewear-social-shortcut-message">Mensagem inicial de WhatsApp</label>
-                            <input type="text" id="eyewear-social-shortcut-message" name="eyewear_social_shortcut_message" maxlength="180">
                         </div>
                     </div>
                 </details>

@@ -1,5 +1,10 @@
 <header class="eyewear-header">
     {% set contactMode = settings.eyewear_header_contact_mode|default('link') %}
+    {% set contactPanel %}
+        {% if contactMode in ['link', 'expanded'] %}
+            {% element 'snippets/header-contact' {'requireCustomContact': contactMode == 'link'} %}
+        {% endif %}
+    {% endset %}
     {% set cartMode = settings.eyewear_header_cart_mode|default('drawer') %}
     {% set cartIcon = settings.eyewear_header_cart_icon|default('bag') %}
     {% element 'snippets/header-offers' %}
@@ -32,7 +37,7 @@
         </form>
 
         <div class="eyewear-header-actions">
-            {% if contactMode not in ['expanded', 'off'] and links.contact|default('') %}
+            {% if contactMode != 'off' and not (contactPanel|trim) and links.contact|default('') %}
                 <a class="eyewear-header-contact" href="{{ links.contact|e }}">Atendimento</a>
             {% endif %}
             {% if settings.eyewear_header_offer_icon|default('off') == 'on' and links.search_offer|default('') %}
@@ -60,7 +65,7 @@
         </div>
     </div>
 
-    {% if contactMode == 'expanded' %}{% element 'snippets/header-contact' %}{% endif %}
+    {{ contactPanel }}
     {% set menuBg = settings.eyewear_color_menu_bg|default('')|trim %}
     <div id="category-nav-home" class="eyewear-category-bar"{% if menuBg matches '/^#[0-9a-fA-F]{6}$/' %} data-menu-background{% endif %}>
         {% element 'snippets/category-navigation' %}
