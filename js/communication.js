@@ -16,9 +16,56 @@
         }
     }
 
+    function renderNoticeHtml(html) {
+        const template = document.createElement('template');
+        const supported = new Set(['p', 'br', 'strong', 'b', 'em', 'i', 'ul', 'ol', 'li', 'a', 'div', 'span']);
+        template.innerHTML = html;
+        const output = document.createDocumentFragment();
+        function appendNodes(nodes, parent) {
+            for (const node of nodes) {
+                if (node.nodeType === Node.TEXT_NODE) {
+                    parent.append(node.textContent);
+                } else if (node.namespaceURI === 'http://www.w3.org/1999/xhtml' && supported.has(node.localName)) {
+                    const element = document.createElement(node.localName);
+                    if (element.localName === 'a') {
+                        const href = node.getAttribute('href')?.trim() || '';
+                        if (/^(?:\/(?!\/)|https:\/\/[^/?#])/i.test(href) && !/[\s\\\x00-\x1f\x7f]/.test(href)) {
+                            try {
+                                const url = new URL(href, document.baseURI);
+                                if (!url.username && !url.password) element.setAttribute('href', href);
+                            } catch { /* Mantém o rótulo de um endereço inválido. */ }
+                        }
+                    }
+                    appendNodes(node.childNodes, element);
+                    parent.append(element);
+                }
+            }
+        }
+        appendNodes(template.content.childNodes, output);
+        return output;
+    }
+
+    function decodeNoticeText(value) {
+        const template = document.createElement('template');
+        template.innerHTML = value.replace(/</g, '&lt;');
+        return template.content.textContent;
+    }
+
     const notice = document.querySelector('[data-privacy-notice]');
     if (notice) {
+        const message = notice.querySelector('[data-privacy-message]');
+        const html = message?.dataset.privacyHtml || '';
+        const richText = html && renderNoticeHtml(html.includes('<') ? html : decodeNoticeText(html));
+        if (richText && richText.textContent.trim()) {
+            message.replaceChildren(richText);
+        } else {
+            const plain = message?.firstElementChild || notice.querySelector('p');
+            if (plain) plain.textContent = decodeNoticeText(plain.textContent);
+        }
+        const title = notice.querySelector('h2');
+        if (title) title.textContent = decodeNoticeText(title.textContent);
         const dismiss = notice.querySelector('[data-privacy-dismiss]');
+        dismiss.textContent = decodeNoticeText(dismiss.textContent);
         const next = notice.nextElementSibling?.querySelector('a[href], summary');
         notice.hidden = read('sessionStorage', 'notice') === 'closed';
         dismiss.hidden = false;
@@ -105,14 +152,8 @@
     function useLoggedVersion(dialog, audience) {
         if (dialog.dataset.communicationDialog !== 'exit' || audience !== 'logged') return;
         const title = dialog.querySelector('[data-dialog-logged-title]');
-        const text = dialog.querySelector('[data-dialog-logged-text]');
         const link = dialog.querySelector('[data-dialog-logged-link]');
         if (title) dialog.querySelector('[data-dialog-title]').textContent = title.content.textContent;
-        if (text) {
-            const defaultText = dialog.querySelector('[data-dialog-text]');
-            if (defaultText) defaultText.hidden = true;
-            text.hidden = false;
-        }
         if (link) {
             const defaultLink = dialog.querySelector('[data-dialog-link]');
             if (defaultLink) defaultLink.hidden = true;
@@ -126,6 +167,17 @@
         if (!save(area, dialog.dataset.communicationDialog, area === 'sessionStorage' ? 'shown' : String(Date.now() + day))) return false;
         const previous = document.activeElement;
         useLoggedVersion(dialog, audience);
+        const noticeText = dialog.querySelector('[data-dialog-notice-html]');
+        if (noticeText) {
+            const html = noticeText.dataset.dialogNoticeHtml;
+            const loggedHtml = audience === 'logged' ? noticeText.dataset.dialogLoggedHtml : '';
+            let message = loggedHtml && renderNoticeHtml(loggedHtml.includes('<') ? loggedHtml : decodeNoticeText(loggedHtml));
+            if (!message || !message.textContent.trim()) {
+                message = renderNoticeHtml(html.includes('<') ? html : decodeNoticeText(html));
+            }
+            noticeText.replaceChildren(message);
+            noticeText.hidden = !noticeText.textContent.trim();
+        }
         const image = dialog.querySelector('[data-dialog-image]');
         if (image) image.replaceWith(image.content.cloneNode(true));
         dialog.addEventListener('close', () => {
@@ -147,7 +199,8 @@
             const exitAllowed = pointer.matches ? exitIntent : dialog.hasAttribute('data-popup-mobile-delay');
             if (!available(dialog) || (type === 'exit' && !exitAllowed)) continue;
             const target = dialog.dataset.popupAudience;
-            if (target !== 'all' && !audience && elapsed < 8000) {
+            const separateAgeText = type === 'age' && dialog.querySelector('[data-dialog-logged-html]');
+            if ((target !== 'all' || separateAgeText) && !audience && elapsed < 8000) {
                 waiting = true;
                 break;
             }

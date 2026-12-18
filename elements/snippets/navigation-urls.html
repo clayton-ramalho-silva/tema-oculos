@@ -15,7 +15,11 @@
 {%- endmacro %}
 
 {% macro whatsapp(value, message) -%}
-    {%- set number = value|default('')|trim|replace({' ': '', '+': '', '(' : '', ')': '', '-': '', '.': ''}) -%}
+    {%- set input = value|default('')|trim -%}
+    {%- set number = input|replace({' ': '', '+': '', '(' : '', ')': '', '-': '', '.': ''}) -%}
+    {%- if not (input starts with '+') and number matches '/^[1-9][1-9](?:9[0-9]{8}|[2-5][0-9]{7})$/' -%}
+        {%- set number = '55' ~ number -%}
+    {%- endif -%}
     {%- set text = message|default('')|trim -%}
     {%- if number matches '/^[1-9][0-9]{9,14}$/' -%}
         {{- ('https://wa.me/' ~ number ~ (text ? '?text=' ~ text|url_encode : ''))|raw -}}

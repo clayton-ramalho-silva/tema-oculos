@@ -9,6 +9,34 @@
         order.value = requestedOrder;
     }
 
+    const viewControls = form.querySelector('[data-listing-view]');
+    if (viewControls) {
+        const products = form.querySelector('#listing-products');
+        const buttons = [...viewControls.querySelectorAll('button[data-view]')];
+        const preferenceKey = 'eyewear-listing-view';
+        function showView(view) {
+            products.classList.toggle('eyewear-listing-products--rows', view === 'list');
+            for (const button of buttons) {
+                button.setAttribute('aria-pressed', String(button.dataset.view === view));
+            }
+        }
+        try {
+            const preferredView = sessionStorage.getItem(preferenceKey);
+            if (buttons.some((button) => button.dataset.view === preferredView)) showView(preferredView);
+        } catch {
+            // O formato inicial continua disponível se o armazenamento estiver bloqueado.
+        }
+        for (const button of buttons) {
+            button.addEventListener('click', () => {
+                showView(button.dataset.view);
+                try { sessionStorage.setItem(preferenceKey, button.dataset.view); } catch {
+                    // A troca continua funcionando na página atual.
+                }
+            });
+        }
+        viewControls.hidden = false;
+    }
+
     const clearShapes = form.querySelector('[data-listing-clear-shapes]');
     if (clearShapes) {
         const shapes = [...form.querySelectorAll('[data-listing-shape]')];

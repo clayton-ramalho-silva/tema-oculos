@@ -4,15 +4,21 @@
 {% set withNotice = settings.eyewear_privacy_notice_enabled|default('off') == 'on' %}
 {% set mediaChoice = settings.eyewear_privacy_media_control|default('off') == 'on' %}
 {% if withNotice %}
-    <div class="eyewear-privacy-notice" data-privacy-notice>
-        <div class="eyewear-container eyewear-privacy-inner">
-            <p>{{ settings.eyewear_privacy_notice_text|default('')|trim|default('Consulte as informações de privacidade e as opções de mídia da loja.')|e }}</p>
+    {% set noticeHtml = settings.eyewear_privacy_notice_format|default('text') == 'html' ? settings.eyewear_privacy_notice_html|default('')|trim : '' %}
+    <section class="eyewear-container eyewear-privacy-notice" aria-labelledby="eyewear-privacy-notice-title" data-privacy-notice>
+        <div class="eyewear-privacy-inner">
+            <div class="eyewear-privacy-copy">
+                <h2 id="eyewear-privacy-notice-title">{{ settings.eyewear_privacy_notice_title|default('')|trim|default('Privacidade e cookies')|e }}</h2>
+                <div class="eyewear-privacy-message" data-privacy-message{% if noticeHtml %} data-privacy-html="{{ noticeHtml|e }}"{% endif %}>
+                    <p>{{ settings.eyewear_privacy_notice_text|default('')|trim|default('Consulte as informações de privacidade e as opções de mídia da loja.')|e }}</p>
+                </div>
+            </div>
             <div class="eyewear-privacy-actions">
                 {% if policy or provider or mediaChoice %}<a href="#eyewear-privacy-options">Ver informações de privacidade</a>{% endif %}
                 <button type="button" data-privacy-dismiss hidden>{{ settings.eyewear_privacy_notice_button|default('')|trim|default('Fechar aviso')|e }}</button>
             </div>
         </div>
-    </div>
+    </section>
 {% endif %}
 {% if policy or provider or mediaChoice %}
     <section class="eyewear-container eyewear-privacy-options" id="eyewear-privacy-options" aria-labelledby="eyewear-privacy-title">

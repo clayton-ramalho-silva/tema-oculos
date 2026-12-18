@@ -3,6 +3,7 @@
     {% element 'snippets/communication-dialog' {'type': 'age', 'options': {
         'title': settings.eyewear_popup_age_title|default('')|trim|default('Aviso de idade'),
         'text': settings.eyewear_popup_age_text|default('')|trim|default('Alguns conteúdos podem ser destinados a maiores de idade.'),
+        'logged_text': settings.eyewear_popup_age_logged_text|default('')|trim,
         'button': settings.eyewear_popup_age_continue|default('')|trim|default('Continuar'),
         'url': urls.destination(settings.eyewear_popup_age_exit_url|default(''), false)|trim,
         'link_label': settings.eyewear_popup_age_exit_label|default('')|trim|default('Sair'),

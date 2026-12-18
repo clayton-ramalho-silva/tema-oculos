@@ -91,6 +91,25 @@
         }
     }
 
+    const benefits = home?.querySelector('[data-benefits-carousel]');
+    if (benefits) {
+        const track = benefits.querySelector('#home-benefits');
+        const items = [...track.children];
+        const status = benefits.querySelector('[data-benefits-status]');
+
+        for (const button of benefits.querySelectorAll('[data-benefits-step]')) {
+            button.hidden = false;
+            button.addEventListener('click', () => {
+                const width = track.clientWidth;
+                if (!width) return;
+                const current = Math.round(track.scrollLeft / width);
+                const next = (current + Number(button.dataset.benefitsStep) + items.length) % items.length;
+                track.scrollTo({ left: next * width, behavior: 'instant' });
+                status.textContent = items[next].querySelector('strong').textContent;
+            });
+        }
+    }
+
     const countdown = document.querySelector('[data-operation-countdown]');
     if (countdown) {
         const deadline = Date.parse(countdown.closest('[data-operation-date]').querySelector('time').dateTime);

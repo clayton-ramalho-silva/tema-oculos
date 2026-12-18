@@ -13,7 +13,8 @@
     {% set address = settings['eyewear_contact_location_' ~ slot ~ '_address']|default('')|trim %}
     {% if name and address %}{% set addresses = addresses|merge([{'name': name, 'address': address}]) %}{% endif %}
 {% endfor %}
-{% if phone or whatsapp or otherWhatsapp or email or hours or addresses or links.contact|default('') %}
+{% set hasCustomContact = phone or whatsapp or otherWhatsapp or email or hours or addresses %}
+{% if hasCustomContact or (not requireCustomContact|default(false) and links.contact|default('')) %}
     <div class="eyewear-container eyewear-header-service">
         <details class="eyewear-contact-details">
             <summary>Atendimento</summary>
