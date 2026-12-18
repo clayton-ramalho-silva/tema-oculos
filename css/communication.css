@@ -4,20 +4,37 @@
 .eyewear-communication-dialog [hidden] { display: none !important; }
 
 .eyewear-privacy-notice {
-    background: var(--eye-custom-privacy-bg, var(--eye-subtle));
-    color: var(--eye-custom-privacy-text, var(--eye-ink));
-    border-block-start: 1px solid var(--eye-border);
+    margin-block: var(--eye-gap-md);
 }
 .eyewear-privacy-inner {
+    background: var(--eye-custom-privacy-bg, var(--eye-subtle));
+    color: var(--eye-custom-privacy-text, var(--eye-ink));
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: var(--eye-gap-sm) var(--eye-gap-lg);
-    padding-block: var(--eye-gap-md);
+    gap: var(--eye-gap-md) var(--eye-gap-xl);
+    padding: clamp(1rem, 2.4vw, 1.75rem);
+    border: 1px solid var(--eye-border);
+    border-inline-start: .25rem solid var(--eye-primary);
+    border-radius: var(--eye-radius-md);
 }
-.eyewear-privacy-inner p { flex: 1 1 20rem; margin: 0; overflow-wrap: anywhere; }
+.eyewear-privacy-copy { flex: 1 1 20rem; min-inline-size: 0; overflow-wrap: anywhere; }
+.eyewear-privacy-copy h2 { margin: 0 0 .4rem; font: 800 clamp(1.125rem, 2vw, 1.375rem)/1.2 var(--eye-display); }
+.eyewear-privacy-message { max-inline-size: 70ch; line-height: 1.55; }
+.eyewear-privacy-message :is(p, ul, ol) { margin: .45em 0; }
+.eyewear-privacy-message :last-child { margin-block-end: 0; }
+.eyewear-privacy-message a { color: inherit; text-underline-offset: .2em; }
 .eyewear-privacy-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--eye-gap-sm); }
+.eyewear-privacy-inner .eyewear-privacy-actions > a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+}
+@media (width < 34rem) {
+    .eyewear-privacy-inner .eyewear-privacy-actions { inline-size: 100%; align-items: stretch; flex-direction: column; }
+    .eyewear-privacy-inner .eyewear-privacy-actions > a { justify-content: center; }
+}
 .eyewear-privacy-actions a, .eyewear-privacy-options a {
     color: inherit;
     text-decoration: underline;
@@ -28,10 +45,11 @@
     min-block-size: 2.75rem;
     padding: .4rem .7rem;
     border: 1px solid currentColor;
-    border-radius: var(--eye-radius);
+    border-radius: var(--eye-pill);
     background: var(--eye-custom-privacy-button-bg, var(--eye-panel));
     color: var(--eye-custom-privacy-button-text, var(--eye-ink));
     font: inherit;
+    font-weight: 700;
     cursor: pointer;
 }
 .eyewear-privacy-actions [aria-pressed="true"] { text-decoration: underline; text-underline-offset: .22em; }
@@ -41,8 +59,17 @@
 }
 .eyewear-privacy-options h2 { margin: 0 0 var(--eye-gap-xs); font: 750 1rem/1.3 var(--eye-display); }
 .eyewear-privacy-options > a { display: inline-block; margin-inline-end: var(--eye-gap-md); }
-.eyewear-privacy-options details { margin-block-start: var(--eye-gap-xs); scroll-margin-block-start: 10rem; }
-.eyewear-privacy-options summary { width: fit-content; padding-block: .45rem; cursor: pointer; font-weight: 700; }
+.eyewear-privacy-options details {
+    max-inline-size: 70ch;
+    margin-block-start: var(--eye-gap-sm);
+    padding: var(--eye-gap-xs) var(--eye-gap-md);
+    border: 1px solid var(--eye-border);
+    border-radius: var(--eye-radius);
+    background: var(--eye-panel);
+    scroll-margin-block-start: 10rem;
+}
+.eyewear-privacy-options summary { min-block-size: 2.75rem; padding-block: .65rem; cursor: pointer; font-weight: 700; }
+.eyewear-privacy-options details[open] { padding-block-end: var(--eye-gap-md); }
 .eyewear-privacy-options p { margin-block: var(--eye-gap-xs) var(--eye-gap-sm); }
 
 .eyewear-communication-dialog {
@@ -66,6 +93,10 @@
 }
 .eyewear-communication-content h2 { margin: 0; font: 800 clamp(1.4rem, 4vw, 2rem)/1.15 var(--eye-display); }
 .eyewear-communication-content p { margin: 0; }
+.eyewear-communication-rich-text { line-height: 1.55; }
+.eyewear-communication-rich-text :is(p, ul, ol) + :is(p, ul, ol) { margin-block-start: .65em; }
+.eyewear-communication-rich-text :is(ul, ol) { margin-block: .45em 0; padding-inline-start: 1.5em; }
+.eyewear-communication-rich-text a { color: var(--eye-primary); text-underline-offset: .2em; }
 .eyewear-communication-content img { display: block; inline-size: 100%; block-size: auto; border-radius: var(--eye-radius); }
 .eyewear-communication-close { justify-self: end; margin: 0; }
 .eyewear-communication-close button {

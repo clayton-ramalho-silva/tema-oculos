@@ -171,6 +171,34 @@
 
     .eyewear-editor .editor-field input[type="file"] { padding: 5px; }
 
+    .eyewear-editor .editor-html { grid-column: 1 / -1; }
+    .eyewear-editor .editor-html textarea {
+        box-sizing: border-box;
+        inline-size: 100%;
+        min-block-size: 8rem;
+        padding: .75rem;
+        border: 1px solid var(--editor-line);
+        border-radius: 8px;
+        color: inherit;
+        background: white;
+        font: 400 .875rem/1.5 monospace;
+        resize: vertical;
+    }
+    .eyewear-editor .editor-html-toolbar { display: flex; flex-wrap: wrap; gap: .35rem; }
+    .eyewear-editor .editor-html-toolbar button {
+        min-block-size: 2.5rem;
+        padding: .35rem .65rem;
+        border: 1px solid var(--editor-line);
+        border-radius: 6px;
+        background: white;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+    }
+    .eyewear-editor [data-html-preview] { overflow-wrap: anywhere; }
+    .eyewear-editor [data-html-preview] > :first-child { margin-block-start: 0; }
+    .eyewear-editor [data-html-preview] > :last-child { margin-block-end: 0; }
+
     .eyewear-editor .editor-field input::file-selector-button {
         min-height: 34px;
         margin-inline-end: 8px;
@@ -2755,7 +2783,7 @@
                         </div>
                     </div>
                 </details>
-                <details class="editor-color-group">
+                <details class="editor-color-group" data-privacy-editor>
                     <summary>Privacidade e vídeos incorporados</summary>
                     <div class="editor-stack editor-split editor-split-equal">
                         <div class="editor-field">
@@ -2767,8 +2795,36 @@
                             <p class="editor-note" id="eyewear-privacy-notice-enabled-help">O fechamento do aviso apenas dispensa a mensagem.</p>
                         </div>
                         <div class="editor-field">
+                            <label for="eyewear-privacy-notice-title">Título do aviso de privacidade</label>
+                            <input type="text" id="eyewear-privacy-notice-title" name="eyewear_privacy_notice_title" maxlength="90" placeholder="Privacidade e cookies">
+                        </div>
+                        <div class="editor-field">
+                            <label for="eyewear-privacy-notice-format">Formato do texto</label>
+                            <select id="eyewear-privacy-notice-format" name="eyewear_privacy_notice_format">
+                                <option value="text">Texto simples</option>
+                                <option value="html">Editor HTML</option>
+                            </select>
+                        </div>
+                        <div class="editor-field" data-privacy-plain>
                             <label for="eyewear-privacy-notice-text">Texto do aviso de privacidade</label>
                             <input type="text" id="eyewear-privacy-notice-text" name="eyewear_privacy_notice_text" maxlength="300">
+                        </div>
+                        <div class="editor-field editor-html" data-privacy-html data-html-editor data-empty-preview="O aviso usa o texto simples." hidden>
+                            <label for="eyewear-privacy-source">Texto do aviso em HTML</label>
+                            <input type="text" id="eyewear-privacy-html-value" name="eyewear_privacy_notice_html" maxlength="1500" hidden>
+                            <template data-html-toolbar-template>
+                                <div class="editor-html-toolbar" role="group" aria-label="Inserir formatação HTML">
+                                    <button type="button" data-html-tag="p">Parágrafo</button>
+                                    <button type="button" data-html-tag="strong">Negrito</button>
+                                    <button type="button" data-html-tag="em">Itálico</button>
+                                    <button type="button" data-html-tag="ul">Lista</button>
+                                    <button type="button" data-html-tag="a">Link</button>
+                                </div>
+                            </template>
+                            <textarea id="eyewear-privacy-source" maxlength="1500" spellcheck="false" aria-describedby="eyewear-privacy-html-help"></textarea>
+                            <p class="editor-note" id="eyewear-privacy-html-help">Use parágrafos, quebras de linha, negrito, itálico, listas e links HTTPS ou da própria loja. Se o HTML estiver vazio, o aviso usa o texto simples.</p>
+                            <strong id="eyewear-privacy-preview-label">Prévia do texto</strong>
+                            <div class="editor-preview" role="region" aria-labelledby="eyewear-privacy-preview-label" data-html-preview></div>
                         </div>
                         <div class="editor-field">
                             <label for="eyewear-privacy-notice-button">Botão para fechar o aviso</label>
@@ -2828,9 +2884,13 @@
                             <label for="eyewear-popup-notice-title">Título do aviso</label>
                             <input type="text" id="eyewear-popup-notice-title" name="eyewear_popup_notice_title" maxlength="95">
                         </div>
-                        <div class="editor-field">
-                            <label for="eyewear-popup-notice-text">Texto do aviso</label>
-                            <input type="text" id="eyewear-popup-notice-text" name="eyewear_popup_notice_text" maxlength="300">
+                        <div class="editor-field editor-html" data-html-editor>
+                            <label for="eyewear-popup-notice-source">Texto do aviso</label>
+                            <input type="text" id="eyewear-popup-notice-text" name="eyewear_popup_notice_text" maxlength="1500" hidden>
+                            <textarea id="eyewear-popup-notice-source" maxlength="1500" spellcheck="false" aria-describedby="eyewear-popup-notice-html-help"></textarea>
+                            <p class="editor-note" id="eyewear-popup-notice-html-help">Use texto simples ou HTML com parágrafos, quebras de linha, negrito, itálico, listas e links HTTPS ou da própria loja.</p>
+                            <strong id="eyewear-popup-notice-preview-label">Prévia do texto</strong>
+                            <div class="editor-preview" role="region" aria-labelledby="eyewear-popup-notice-preview-label" data-html-preview></div>
                         </div>
                         <div class="editor-field">
                             <label for="eyewear-popup-notice-cta">Texto do link do aviso</label>
@@ -2905,9 +2965,12 @@
                             <label for="eyewear-popup-exit-title">Título do pop-up de saída</label>
                             <input type="text" id="eyewear-popup-exit-title" name="eyewear_popup_exit_title" maxlength="95">
                         </div>
-                        <div class="editor-field">
-                            <label for="eyewear-popup-exit-text">Texto do pop-up de saída</label>
-                            <input type="text" id="eyewear-popup-exit-text" name="eyewear_popup_exit_text" maxlength="300">
+                        <div class="editor-field editor-html" data-html-editor>
+                            <label for="eyewear-popup-exit-text-source">Texto de saída para visitantes</label>
+                            <input type="text" id="eyewear-popup-exit-text" name="eyewear_popup_exit_text" maxlength="1500" hidden>
+                            <textarea id="eyewear-popup-exit-text-source" maxlength="1500" spellcheck="false"></textarea>
+                            <strong id="eyewear-popup-exit-text-preview-label">Prévia do texto</strong>
+                            <div class="editor-preview" role="region" aria-labelledby="eyewear-popup-exit-text-preview-label" data-html-preview></div>
                         </div>
                         <div class="editor-field">
                             <label for="eyewear-popup-exit-cta">Texto do link do pop-up de saída</label>
@@ -2922,9 +2985,13 @@
                             <label for="eyewear-popup-exit-logged-title">Título de saída para clientes identificados</label>
                             <input type="text" id="eyewear-popup-exit-logged-title" name="eyewear_popup_exit_logged_title" maxlength="95">
                         </div>
-                        <div class="editor-field">
-                            <label for="eyewear-popup-exit-logged-text">Texto de saída para clientes identificados</label>
-                            <input type="text" id="eyewear-popup-exit-logged-text" name="eyewear_popup_exit_logged_text" maxlength="300">
+                        <div class="editor-field editor-html" data-html-editor>
+                            <label for="eyewear-popup-exit-logged-text-source">Texto de saída para clientes identificados</label>
+                            <input type="text" id="eyewear-popup-exit-logged-text" name="eyewear_popup_exit_logged_text" maxlength="1500" hidden>
+                            <textarea id="eyewear-popup-exit-logged-text-source" maxlength="1500" spellcheck="false" aria-describedby="eyewear-popup-exit-logged-text-help"></textarea>
+                            <p class="editor-note" id="eyewear-popup-exit-logged-text-help">Deixe em branco para usar o texto dos visitantes.</p>
+                            <strong id="eyewear-popup-exit-logged-text-preview-label">Prévia do texto</strong>
+                            <div class="editor-preview" role="region" aria-labelledby="eyewear-popup-exit-logged-text-preview-label" data-html-preview></div>
                         </div>
                         <div class="editor-field">
                             <label for="eyewear-popup-exit-logged-cta">Texto do link de saída para clientes identificados</label>
@@ -2952,9 +3019,20 @@
                             <label for="eyewear-popup-age-title">Título do aviso de idade</label>
                             <input type="text" id="eyewear-popup-age-title" name="eyewear_popup_age_title" maxlength="95">
                         </div>
-                        <div class="editor-field">
-                            <label for="eyewear-popup-age-text">Texto do aviso de idade</label>
-                            <input type="text" id="eyewear-popup-age-text" name="eyewear_popup_age_text" maxlength="300">
+                        <div class="editor-field editor-html" data-html-editor>
+                            <label for="eyewear-popup-age-text-source">Texto do aviso de idade para visitantes</label>
+                            <input type="text" id="eyewear-popup-age-text" name="eyewear_popup_age_text" maxlength="1500" hidden>
+                            <textarea id="eyewear-popup-age-text-source" maxlength="1500" spellcheck="false"></textarea>
+                            <strong id="eyewear-popup-age-text-preview-label">Prévia do texto</strong>
+                            <div class="editor-preview" role="region" aria-labelledby="eyewear-popup-age-text-preview-label" data-html-preview></div>
+                        </div>
+                        <div class="editor-field editor-html" data-html-editor>
+                            <label for="eyewear-popup-age-logged-text-source">Texto do aviso de idade para clientes identificados</label>
+                            <input type="text" id="eyewear-popup-age-logged-text" name="eyewear_popup_age_logged_text" maxlength="1500" hidden>
+                            <textarea id="eyewear-popup-age-logged-text-source" maxlength="1500" spellcheck="false" aria-describedby="eyewear-popup-age-logged-text-help"></textarea>
+                            <p class="editor-note" id="eyewear-popup-age-logged-text-help">Deixe em branco para usar o texto dos visitantes.</p>
+                            <strong id="eyewear-popup-age-logged-text-preview-label">Prévia do texto</strong>
+                            <div class="editor-preview" role="region" aria-labelledby="eyewear-popup-age-logged-text-preview-label" data-html-preview></div>
                         </div>
                         <div class="editor-field">
                             <label for="eyewear-popup-age-continue">Botão de continuar</label>
@@ -3685,6 +3763,105 @@
 
         bindLink('eyewear-manual-settings', 'doc-link', 'theme-docs-url');
         bindLink('eyewear-support-settings', 'eyewear-support-link');
+
+        function renderNoticeHtml(html) {
+            const template = document.createElement('template');
+            const supported = new Set(['p', 'br', 'strong', 'b', 'em', 'i', 'ul', 'ol', 'li', 'a', 'div', 'span']);
+            template.innerHTML = html;
+            const output = document.createDocumentFragment();
+            function appendNodes(nodes, parent) {
+                for (const node of nodes) {
+                    if (node.nodeType === Node.TEXT_NODE) {
+                        parent.append(node.textContent);
+                    } else if (node.namespaceURI === 'http://www.w3.org/1999/xhtml' && supported.has(node.localName)) {
+                        const element = document.createElement(node.localName);
+                        if (element.localName === 'a') {
+                            const href = node.getAttribute('href')?.trim() || '';
+                            if (/^(?:\/(?!\/)|https:\/\/[^/?#])/i.test(href) && !/[\s\\\x00-\x1f\x7f]/.test(href)) {
+                                try {
+                                    const url = new URL(href, document.baseURI);
+                                    if (!url.username && !url.password) element.setAttribute('href', href);
+                                } catch { /* Mantém o rótulo de um endereço inválido. */ }
+                            }
+                        }
+                        appendNodes(node.childNodes, element);
+                        parent.append(element);
+                    }
+                }
+            }
+            appendNodes(template.content.childNodes, output);
+            return output;
+        }
+
+        function decodeNoticeText(value) {
+            const template = document.createElement('template');
+            template.innerHTML = value.replace(/</g, '&lt;');
+            return template.content.textContent;
+        }
+
+        const htmlToolbar = editor.querySelector('[data-html-toolbar-template]');
+        editor.querySelectorAll('[data-html-editor]').forEach((field) => {
+            const stored = field.querySelector('input[type="text"]');
+            const source = field.querySelector('textarea');
+            const preview = field.querySelector('[data-html-preview]');
+            source.before(htmlToolbar.content.cloneNode(true));
+
+            function renderPreview() {
+                const html = source.value;
+                const content = renderNoticeHtml(html.includes('<') ? html : decodeNoticeText(html));
+                preview.replaceChildren(content.textContent.trim() ? content : field.dataset.emptyPreview || 'Digite o texto do aviso.');
+            }
+
+            function refreshEditor() {
+                if (document.activeElement !== source) {
+                    const value = stored.value;
+                    source.value = value.includes('<') ? value : decodeNoticeText(value);
+                }
+                renderPreview();
+            }
+
+            source.addEventListener('input', () => {
+                stored.value = source.value.replace(/[\r\n\t]+/g, ' ');
+                stored.dispatchEvent(new Event('input', { bubbles: true }));
+                renderPreview();
+            });
+            source.addEventListener('change', () => stored.dispatchEvent(new Event('change', { bubbles: true })));
+            field.querySelectorAll('[data-html-tag]').forEach((button) => {
+                button.addEventListener('click', () => {
+                    const { selectionStart, selectionEnd, value } = source;
+                    const selected = value.slice(selectionStart, selectionEnd);
+                    const tag = button.dataset.htmlTag;
+                    const opening = { ul: '<ul><li>', a: '<a href="/privacidade">' }[tag] || '<' + tag + '>';
+                    const closing = tag === 'ul' ? '</li></ul>' : '</' + tag + '>';
+                    if (value.length + opening.length + closing.length > source.maxLength) return;
+                    source.setRangeText(opening + selected + closing, selectionStart, selectionEnd, 'end');
+                    source.focus();
+                    source.setSelectionRange(selectionStart + opening.length, selectionEnd + opening.length);
+                    source.dispatchEvent(new Event('input', { bubbles: true }));
+                    source.dispatchEvent(new Event('change', { bubbles: true }));
+                });
+            });
+            preview.addEventListener('click', (event) => {
+                if (event.target.closest('a')) event.preventDefault();
+            });
+            stored.addEventListener('change', refreshEditor);
+            field.closest('details').addEventListener('toggle', refreshEditor);
+            window.addEventListener('load', refreshEditor, { once: true });
+            stored.form?.addEventListener('reset', () => window.setTimeout(refreshEditor, 0));
+            refreshEditor();
+        });
+
+        const privacyFormat = editor.querySelector('#eyewear-privacy-notice-format');
+        function syncPrivacyFormat() {
+            const htmlMode = privacyFormat.value === 'html';
+            editor.querySelector('[data-privacy-plain]').hidden = htmlMode;
+            editor.querySelector('[data-privacy-html]').hidden = !htmlMode;
+        }
+        privacyFormat.addEventListener('change', syncPrivacyFormat);
+        privacyFormat.closest('details').addEventListener('toggle', syncPrivacyFormat);
+        window.addEventListener('load', syncPrivacyFormat, { once: true });
+        privacyFormat.form?.addEventListener('reset', () => window.setTimeout(syncPrivacyFormat, 0));
+        syncPrivacyFormat();
 
         const portability = editor.querySelector('[data-portability]');
         const form = editor.closest('form');
