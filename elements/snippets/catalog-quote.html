@@ -1,8 +1,9 @@
 {% import 'elements/snippets/navigation-urls.html' as urls %}
+{% import 'elements/snippets/setting-text.html' as settingText %}
 {% set destination = urls.destination(settings.eyewear_catalog_quote_route|default(''), false)|trim %}
 {% set destination = destination|default(links.contact|default('')) %}
 {% if destination %}
-    <a class="eyewear-button eyewear-quote-button" href="{{ destination|e }}" rel="noopener noreferrer">{{ settings.eyewear_catalog_quote_label|default('')|trim|default('Solicitar orçamento')|e }}</a>
+    <a class="eyewear-button eyewear-quote-button" href="{{ destination|e }}" rel="noopener noreferrer">{{ settingText.plain(settings.eyewear_catalog_quote_label|default('')|trim|default('Solicitar orçamento')) }}</a>
 {% else %}
     <p class="eyewear-quote-note">Produto sob consulta</p>
 {% endif %}

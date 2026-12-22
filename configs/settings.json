@@ -560,6 +560,7 @@
         "eyewear_category_alignment": "start",
         "eyewear_brands_enabled": "off",
         "eyewear_brand_ids": "",
+        "eyewear_brands_format": "name_logo",
         "eyewear_brands_alignment": "start",
         "eyewear_editorial_enabled": "off",
         "eyewear_editorial_brand": "",

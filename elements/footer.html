@@ -1,4 +1,5 @@
 {% import 'elements/snippets/navigation-urls.html' as urls %}
+{% import 'elements/snippets/setting-text.html' as settingText %}
 <footer class="eyewear-footer">
     {% element 'snippets/newsletter' %}
 
@@ -21,9 +22,9 @@
                 {% set aboutLabel = settings.eyewear_about_label|default('')|trim %}
                 {% set configuredAboutUrl = urls.destination(settings.eyewear_about_url|default(''), false)|trim %}
                 {% set aboutUrl = configuredAboutUrl|default(links.company|default('')) %}
-                {% if aboutSummary %}<p class="eyewear-footer-about">{{ aboutSummary|e }}</p>{% endif %}
+                {% if aboutSummary %}<p class="eyewear-footer-about">{{ settingText.plain(aboutSummary) }}</p>{% endif %}
                 {% if (aboutSummary or aboutLabel or configuredAboutUrl) and aboutUrl %}
-                    <a class="eyewear-footer-link" href="{{ aboutUrl|e }}"{% if configuredAboutUrl %} rel="noopener noreferrer"{% endif %}>{{ aboutLabel|default('Conheça a loja')|e }}</a>
+                    <a class="eyewear-footer-link" href="{{ aboutUrl|e }}"{% if configuredAboutUrl %} rel="noopener noreferrer"{% endif %}>{{ settingText.plain(aboutLabel|default('Conheça a loja')) }}</a>
                 {% endif %}
                 {% element 'snippets/footer-social' %}
             </div>

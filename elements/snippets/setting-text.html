@@ -1,0 +1,16 @@
+{% macro plain(value) -%}
+    {# Restore complete character references while escaping all other text and attribute delimiters. #}
+    {%- for part in value|replace({'&amp;amp;': '&', '&amp;': '&'})|split('&') -%}
+        {%- if loop.first -%}
+            {{- part|e -}}
+        {%- else -%}
+            {%- set pieces = part|split(';', 2) -%}
+            {%- set reference = pieces|first -%}
+            {%- if pieces|length == 2 and reference matches '~^(?:[aeiou](?:acute|grave|circ|tilde|uml)|ccedil|ntilde|lt|gt|quot|apos|nbsp|ordf|ordm|deg|hellip|ndash|mdash|[lr][sd]quo|#[0-9]{1,7}|#x[0-9a-f]{1,6})$~i' -%}
+                &{{- reference|e -}};{{- pieces|last|e -}}
+            {%- else -%}
+                &amp;{{- part|e -}}
+            {%- endif -%}
+        {%- endif -%}
+    {%- endfor -%}
+{%- endmacro %}

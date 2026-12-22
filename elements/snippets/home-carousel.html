@@ -1,7 +1,7 @@
 {% set arrowsColor = settings.eyewear_hero_arrows_color|default('')|trim %}
 <section class="eyewear-home-carousel eyewear-home-carousel--{{ variant }}"
-         aria-label="Destaques da loja"{% if slides|length > 1 %} data-home-carousel
-         {% if carouselAuto|default(false) %}data-carousel-auto="{{ interval|default(6)|e }}"{% if pauseOnHover|default(false) %} data-carousel-pause-hover{% endif %}{% endif %}{% endif %}
+         aria-label="Destaques da loja"{% if slides|length > 1 %} data-home-carousel{% if carouselAuto|default(false) %}
+         data-carousel-auto="{{ interval|default(6)|e }}"{% if pauseOnHover|default(false) %} data-carousel-pause-hover{% endif %}{% endif %}{% endif %}
          {% if arrowsColor matches '/^#[0-9a-fA-F]{6}$/' %}style="--eye-hero-arrows:{{ arrowsColor }};"{% endif %}>
     <ul class="eyewear-home-slides" id="home-slides-{{ variant }}">
         {% for slide in slides %}
