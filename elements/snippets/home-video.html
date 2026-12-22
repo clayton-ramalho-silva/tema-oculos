@@ -1,3 +1,4 @@
+{% import 'elements/snippets/setting-text.html' as settingText %}
 {% set videoUrl = settings.eyewear_video_url|default('')|trim %}
 {% set videoId = '' %}
 {% set embedBase = '' %}
@@ -15,7 +16,7 @@
     {% set title = settings.eyewear_video_title|default('')|trim|default('Vídeo da loja') %}
     {% set aspect = settings.eyewear_video_aspect|default('wide') == 'square' ? 'square' : 'wide' %}
     <section class="eyewear-container eyewear-home-section" aria-labelledby="home-video-title" data-home-deferred>
-        <div class="eyewear-home-heading"><h2 id="home-video-title">{{ title|e }}</h2></div>
+        <div class="eyewear-home-heading"><h2 id="home-video-title">{{ settingText.plain(title) }}</h2></div>
         <div class="eyewear-home-video eyewear-home-video--{{ aspect }}" data-home-video{% if settings.eyewear_privacy_media_control|default('off') == 'on' %} data-home-video-consent{% endif %}>
             <button class="eyewear-button" type="button" data-home-video-play="{{ (embedBase ~ videoId)|e }}" hidden>Carregar vídeo</button>
         </div>

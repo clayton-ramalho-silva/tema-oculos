@@ -33,10 +33,10 @@
     <div class="eyewear-hero">
         <h1 class="eyewear-visually-hidden">{{ store.name|e }}</h1>
         {% if desktopSlides and mobileSlides %}
-            {% element 'snippets/home-carousel' {'slides': desktopSlides, 'variant': 'desktop', 'media': '(min-width: 56rem)', 'interval': interval} %}
-            {% element 'snippets/home-carousel' {'slides': mobileSlides, 'variant': 'mobile', 'media': 'not all and (min-width: 56rem)', 'interval': interval} %}
+            {% element 'snippets/home-carousel' {'slides': desktopSlides, 'variant': 'desktop', 'media': '(min-width: 56rem)', 'interval': interval, 'carouselAuto': carouselAuto, 'pauseOnHover': pauseOnHover} %}
+            {% element 'snippets/home-carousel' {'slides': mobileSlides, 'variant': 'mobile', 'media': 'not all and (min-width: 56rem)', 'interval': interval, 'carouselAuto': carouselAuto, 'pauseOnHover': pauseOnHover} %}
         {% else %}
-            {% element 'snippets/home-carousel' {'slides': desktopSlides|default(mobileSlides), 'variant': 'all', 'media': '', 'interval': interval} %}
+            {% element 'snippets/home-carousel' {'slides': desktopSlides|default(mobileSlides), 'variant': 'all', 'media': '', 'interval': interval, 'carouselAuto': carouselAuto, 'pauseOnHover': pauseOnHover} %}
         {% endif %}
     </div>
 {% else %}

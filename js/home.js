@@ -45,7 +45,8 @@
             if (!button) return;
             if (button === toggle) {
                 paused = !paused;
-                toggle.textContent = paused ? 'Retomar rotação' : 'Pausar rotação';
+                // The Tray CDN can serve this script with a legacy charset.
+                toggle.textContent = paused ? 'Retomar rota\u00e7\u00e3o' : 'Pausar rota\u00e7\u00e3o';
                 scheduleRotation();
                 return;
             }

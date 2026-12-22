@@ -6,28 +6,36 @@
     const buyIcon = buyControls?.querySelector('[data-pdp-cta-icon]');
     const buyLabel = buyControls?.dataset.pdpCtaLabel;
     if (buyControls && (buyIcon || buyLabel)) {
-        const enhanced = new WeakSet();
+        const addedIcons = new WeakMap();
         function styleBuyControl() {
-            const button = buyControls.querySelector('button[type="submit"], input[type="submit"], #button-buy');
-            if (!button || enhanced.has(button)) return;
-            enhanced.add(button);
+            const button = buyControls.querySelector('#button-buy:is(button, a, input[type="submit"])')
+                || buyControls.querySelector('button[type="submit"], input[type="submit"]');
+            if (!button) return;
 
             if (button instanceof HTMLInputElement) {
-                if (buyLabel && button.type === 'submit' && !button.name) button.value = buyLabel;
+                if (buyLabel && !button.name && button.value !== buyLabel) button.value = buyLabel;
                 return;
             }
-            if (!button.matches('button, a')) return;
-            const label = [...button.childNodes].find((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
-            if (buyLabel && label) {
-                label.textContent = buyLabel;
-                if (button.hasAttribute('aria-label')) button.setAttribute('aria-label', buyLabel);
+            if (buyLabel) {
+                const nativeLabel = button.querySelector('.botao-commerce-img');
+                const label = [...(nativeLabel?.childNodes ?? []), ...button.childNodes]
+                    .find((node) => node.nodeType === Node.TEXT_NODE && node.data.trim());
+                if (label) {
+                    if (label.data !== buyLabel) label.data = buyLabel;
+                    if (button.hasAttribute('aria-label') && button.getAttribute('aria-label') !== buyLabel) {
+                        button.setAttribute('aria-label', buyLabel);
+                    }
+                }
             }
-            if (buyIcon) {
-                button.prepend(buyIcon.content.cloneNode(true));
+            if (buyIcon && !button.contains(addedIcons.get(button))) {
+                const icon = buyIcon.content.firstElementChild?.cloneNode(true);
+                if (!icon) return;
+                button.prepend(icon);
+                addedIcons.set(button, icon);
                 button.classList.add('eyewear-pdp-buy-icon');
             }
         }
-        new MutationObserver(styleBuyControl).observe(buyControls, { childList: true, subtree: true });
+        new MutationObserver(styleBuyControl).observe(buyControls, { childList: true, characterData: true, subtree: true });
         styleBuyControl();
     }
 

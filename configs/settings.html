@@ -463,6 +463,8 @@
     }
 
     .eyewear-editor .editor-field [aria-invalid="true"] { border-color: var(--editor-accent); }
+    .eyewear-editor .editor-social-warning { color: var(--editor-accent); }
+    .eyewear-editor .editor-social-warning:empty { position: absolute; }
 
     .eyewear-editor .editor-home-order {
         display: grid;
@@ -630,35 +632,35 @@
                 </div>
                 <div class="editor-section">
                     <h3>Redes sociais no rodapé</h3>
-                    <p class="editor-note" id="eyewear-social-help">Informe a URL HTTPS completa do perfil. Preencha somente os canais que deseja mostrar.</p>
+                    <p class="editor-note" id="eyewear-social-help">Informe a URL HTTPS completa do perfil. A loja oculta links inválidos e campos vazios.</p>
                     <div class="editor-split editor-split-equal editor-stack">
                         <div class="editor-field">
                             <label for="eyewear-social-instagram">Instagram</label>
-                            <input type="text" id="eyewear-social-instagram" name="eyewear_social_instagram_url" inputmode="url" placeholder="https://" aria-describedby="eyewear-social-help">
+                            <input type="text" id="eyewear-social-instagram" name="eyewear_social_instagram_url" inputmode="url" placeholder="https://" aria-describedby="eyewear-social-help" data-social-domains="instagram.com">
                         </div>
                         <div class="editor-field">
                             <label for="eyewear-social-facebook">Facebook</label>
-                            <input type="text" id="eyewear-social-facebook" name="eyewear_social_facebook_url" inputmode="url" placeholder="https://" aria-describedby="eyewear-social-help">
+                            <input type="text" id="eyewear-social-facebook" name="eyewear_social_facebook_url" inputmode="url" placeholder="https://" aria-describedby="eyewear-social-help" data-social-domains="facebook.com fb.com">
                         </div>
                         <div class="editor-field">
                             <label for="eyewear-social-tiktok">TikTok</label>
-                            <input type="text" id="eyewear-social-tiktok" name="eyewear_social_tiktok_url" inputmode="url" placeholder="https://" aria-describedby="eyewear-social-help">
+                            <input type="text" id="eyewear-social-tiktok" name="eyewear_social_tiktok_url" inputmode="url" placeholder="https://" aria-describedby="eyewear-social-help" data-social-domains="tiktok.com">
                         </div>
                         <div class="editor-field">
                             <label for="eyewear-social-x">X</label>
-                            <input type="text" id="eyewear-social-x" name="eyewear_social_x_url" inputmode="url" placeholder="https://" aria-describedby="eyewear-social-help">
+                            <input type="text" id="eyewear-social-x" name="eyewear_social_x_url" inputmode="url" placeholder="https://" aria-describedby="eyewear-social-help" data-social-domains="x.com twitter.com">
                         </div>
                         <div class="editor-field">
                             <label for="eyewear-social-pinterest">Pinterest</label>
-                            <input type="text" id="eyewear-social-pinterest" name="eyewear_social_pinterest_url" inputmode="url" placeholder="https://" aria-describedby="eyewear-social-help">
+                            <input type="text" id="eyewear-social-pinterest" name="eyewear_social_pinterest_url" inputmode="url" placeholder="https://" aria-describedby="eyewear-social-help" data-social-domains="pinterest.com pinterest.com.br">
                         </div>
                         <div class="editor-field">
                             <label for="eyewear-social-linkedin">LinkedIn</label>
-                            <input type="text" id="eyewear-social-linkedin" name="eyewear_social_linkedin_url" inputmode="url" placeholder="https://" aria-describedby="eyewear-social-help">
+                            <input type="text" id="eyewear-social-linkedin" name="eyewear_social_linkedin_url" inputmode="url" placeholder="https://" aria-describedby="eyewear-social-help" data-social-domains="linkedin.com">
                         </div>
                         <div class="editor-field">
                             <label for="eyewear-social-youtube">YouTube</label>
-                            <input type="text" id="eyewear-social-youtube" name="eyewear_social_youtube_url" inputmode="url" placeholder="https://" aria-describedby="eyewear-social-help">
+                            <input type="text" id="eyewear-social-youtube" name="eyewear_social_youtube_url" inputmode="url" placeholder="https://" aria-describedby="eyewear-social-help" data-social-domains="youtube.com">
                         </div>
                     </div>
                 </div>
@@ -3763,6 +3765,35 @@
 
         bindLink('eyewear-manual-settings', 'doc-link', 'theme-docs-url');
         bindLink('eyewear-support-settings', 'eyewear-support-link');
+
+        // Match the profile URL rules used by the storefront in navigation-urls.html.
+        const profileAddress = /^https:\/\/([a-z0-9.-]+)\/[^/?#\s\x00-\x1f\x7f\\][^\s\x00-\x1f\x7f\\]*$/i;
+        const profileSubdomain = /^(?:www|m|[a-z]{2}(?:-[a-z]{2})?)\./;
+        editor.querySelectorAll('[data-social-domains]').forEach((field) => {
+            const domains = field.dataset.socialDomains.split(' ');
+            const help = field.getAttribute('aria-describedby');
+            const warning = document.createElement('p');
+            warning.id = field.id + '-warning';
+            warning.className = 'editor-note editor-social-warning';
+            warning.setAttribute('role', 'status');
+            field.after(warning);
+
+            function updateWarning() {
+                const value = field.value.trim();
+                const host = value.match(profileAddress)?.[1].toLowerCase() || '';
+                const invalid = value !== '' && !domains.includes(host) && !domains.includes(host.replace(profileSubdomain, ''));
+                const message = invalid ? 'Use uma URL HTTPS de perfil em ' + domains.join(' ou ') + '.' : '';
+                if (warning.textContent !== message) warning.textContent = message;
+                if (invalid) field.setAttribute('aria-invalid', 'true');
+                else field.removeAttribute('aria-invalid');
+                field.setAttribute('aria-describedby', invalid ? help + ' ' + warning.id : help);
+            }
+
+            ['input', 'change', 'focus'].forEach((event) => field.addEventListener(event, updateWarning));
+            window.addEventListener('load', updateWarning, { once: true });
+            field.form?.addEventListener('reset', () => window.setTimeout(updateWarning, 0));
+            updateWarning();
+        });
 
         function renderNoticeHtml(html) {
             const template = document.createElement('template');

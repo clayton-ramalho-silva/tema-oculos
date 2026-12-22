@@ -1,4 +1,5 @@
 {% import 'elements/snippets/navigation-urls.html' as urls %}
+{% import 'elements/snippets/setting-text.html' as settingText %}
 {% set optimizeMobile = settings.eyewear_performance_mobile|default('off') == 'on' %}
 {% set optimizeDesktop = settings.eyewear_performance_desktop|default('off') == 'on' %}
 <div class="eyewear-home"{% if optimizeMobile %} data-optimize-mobile{% endif %}{% if optimizeDesktop %} data-optimize-desktop{% endif %}>
@@ -85,7 +86,7 @@
                                     {% element 'snippets/commerce-icon' {'icon': benefit.icon} %}
                                 </span>
                             {% endif %}
-                            <span><strong>{{ benefit.title|e }}</strong>{% if benefit.description %}<small>{{ benefit.description|e }}</small>{% endif %}</span>
+                            <span><strong>{{ settingText.plain(benefit.title) }}</strong>{% if benefit.description %}<small>{{ settingText.plain(benefit.description) }}</small>{% endif %}</span>
                         {% if benefit.url %}</a>{% else %}</div>{% endif %}
                     </li>
                 {% endfor %}
@@ -246,13 +247,13 @@
         {% if homeReviews|trim %}
             {% set reviewsColor = settings.eyewear_color_reviews_text|default('')|trim %}
             <div class="eyewear-home-native eyewear-home-reviews{% if reviewsColor matches '/^#[0-9a-fA-F]{6}$/' %} eyewear-home-reviews-custom-text{% endif %}">
-                {% if settings.eyewear_home_reviews_title|default('')|trim %}<div class="eyewear-home-heading"><h2>{{ settings.eyewear_home_reviews_title|trim|e }}</h2></div>{% endif %}
+                {% if settings.eyewear_home_reviews_title|default('')|trim %}<div class="eyewear-home-heading"><h2>{{ settingText.plain(settings.eyewear_home_reviews_title|trim) }}</h2></div>{% endif %}
                 {{ homeReviews }}
             </div>
         {% endif %}
         {% if homeNews|trim %}
             <div class="eyewear-home-native">
-                {% if settings.eyewear_home_news_title|default('')|trim %}<div class="eyewear-home-heading"><h2>{{ settings.eyewear_home_news_title|trim|e }}</h2></div>{% endif %}
+                {% if settings.eyewear_home_news_title|default('')|trim %}<div class="eyewear-home-heading"><h2>{{ settingText.plain(settings.eyewear_home_news_title|trim) }}</h2></div>{% endif %}
                 {% if settings.eyewear_home_news_media|default('off') == 'on' %}
                     {% element 'snippets/home-banner-slot' {'position': 'extra12', 'fallbackLabel': 'Notícias da loja'} %}
                 {% endif %}
